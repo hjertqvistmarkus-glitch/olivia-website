@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olivia – Strukturerad Öppenvård för Kvinnor | Västerås</title>
+  <meta name="description" content="Olivia erbjuder strukturerad öppenvård för kvinnor från 18 år i Västerås. Traumainformerad behandling med evidensbaserade metoder sedan 1996. IVO-tillstånd, 16 platser.">
+  <meta name="keywords" content="öppenvård, kvinnor, behandling, Västerås, beroende, trauma, HVB, IVO">
+  <meta property="og:title" content="Olivia – Strukturerad Öppenvård för Kvinnor">
+  <meta property="og:description" content="Professionell behandling för kvinnor i Västerås. Traumainformerad, evidensbaserad öppenvård sedan 1996.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.oliviaab.se">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET & VARIABLES ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg:        #f5ede2;
+      --bg-alt:    #f0ebe3;
+      --bg-light:  #f8f3ec;
+      --dark:      #2e2820;
+      --dark2:     #3d3530;
+      --dark3:     #1a1612;
+      --accent:    #a07855;
+      --accent2:   #c8a070;
+      --text:      #5c5048;
+      --text-lt:   #7a6a5a;
+      --cream:     #f0e8dc;
+      --fd:        'Playfair Display', Georgia, serif;
+      --fb:        'DM Sans', sans-serif;
+      --max:       1200px;
+      --r:         4px;
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; font-family: var(--fb); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    em { font-style: italic; }
+    button { font-family: inherit; cursor: pointer; }
+    ::-webkit-scrollbar { display: none; }
+
+    /* ── UTILITIES ── */
+    .wrap    { max-width: var(--max); margin: 0 auto; padding: 0 48px; }
+    .eyebrow { font-family: var(--fb); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+               color: var(--accent); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content:''; display:block; width:26px; height:1px; background:var(--accent); flex-shrink:0; }
+    .eyebrow.light { color: var(--accent2); }
+    .eyebrow.light::before { background: var(--accent2); }
+    .h2 { font-family: var(--fd); font-size: clamp(2rem,3.5vw,3.4rem); line-height: 1.1;
+          color: var(--dark); font-weight: 400; margin-bottom: 24px; }
+    .h2.light { color: var(--cream); }
+    .body-text { font-family: var(--fb); font-size: 1rem; line-height: 1.85; color: var(--text); font-weight: 300; }
+    .body-text.light { color: #b0a090; }
+    .btn-primary { display: inline-block; background: var(--dark2); color: var(--cream);
+                   font-family: var(--fb); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+                   padding: 15px 30px; border-radius: var(--r); border: none; transition: background .35s; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-outline { display: inline-block; border: 1px solid rgba(61,53,48,.35); color: var(--dark2);
+                   font-family: var(--fb); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+                   padding: 15px 30px; border-radius: var(--r); transition: all .35s; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* FADE IN */
+    .fade { opacity: 0; transform: translateY(26px); transition: opacity .85s ease, transform .85s ease; }
+    .fade.visible { opacity: 1; transform: none; }
+    .fade.d1 { transition-delay: .1s; } .fade.d2 { transition-delay: .2s; }
+    .fade.d3 { transition-delay: .3s; } .fade.d4 { transition-delay: .4s; }
+    .fade.d5 { transition-delay: .5s; } .fade.d6 { transition-delay: .6s; }
+
+    /* ── NAV ── */
+    #navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+              padding: 20px 48px; display: flex; align-items: center; justify-content: space-between;
+              transition: all .45s ease; }
+    #navbar.scrolled { background: rgba(252,249,244,.97); backdrop-filter: blur(14px);
+                       padding: 13px 48px; border-bottom: 1px solid rgba(180,160,130,.14); }
+    #navbar.menu-open { background: rgba(252,249,244,.97); }
+    .nav-logo { font-family: var(--fd); font-size: 1.3rem; letter-spacing: .04em;
+                color: var(--dark2); font-style: italic; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { font-family: var(--fb); font-size: .8rem; letter-spacing: .06em; color: var(--text);
+                   text-transform: uppercase; transition: color .3s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta { background: var(--dark2); color: var(--cream) !important; font-family: var(--fb);
+               font-size: .76rem !important; letter-spacing: .1em !important; text-transform: uppercase;
+               padding: 10px 20px; border-radius: var(--r); transition: background .3s !important; }
+    .nav-cta:hover { background: var(--accent) !important; color: var(--cream) !important; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none;
+                 border: none; padding: 6px; }
+    .hamburger span { display: block; width: 24px; height: 1.5px; background: var(--dark2); transition: all .3s; }
+    #mobile-menu { position: fixed; inset: 0; background: rgba(245,237,226,.99); z-index: 150;
+                   display: flex; flex-direction: column; align-items: center; justify-content: center;
+                   gap: 28px; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+    #mobile-menu.open { opacity: 1; pointer-events: all; }
+    #mobile-menu a { font-family: var(--fd); font-size: 1.9rem; color: var(--dark2); font-style: italic; }
+    #mobile-menu .nav-cta { font-family: var(--fb) !important; font-size: .78rem !important;
+                             font-style: normal; padding: 13px 30px; margin-top: 8px; }
+
+    /* ── HERO ── */
+    #hero { min-height: 100svh; display: flex; align-items: center; position: relative; overflow: hidden;
+            background: linear-gradient(135deg,#f5ede2 0%,#ede3d4 40%,#e2d5c3 70%,#d6c9b4 100%);
+            padding-top: 0; }
+    .hero-orb1 { position: absolute; top: -10%; right: -5%; width: 550px; height: 550px; border-radius: 50%;
+                 background: radial-gradient(circle,rgba(196,168,130,.18) 0%,transparent 70%); pointer-events: none; }
+    .hero-orb2 { position: absolute; bottom: 5%; left: -8%; width: 400px; height: 400px; border-radius: 50%;
+                 background: radial-gradient(circle,rgba(167,186,163,.14) 0%,transparent 70%); pointer-events: none; }
+    .hero-img-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 46%;
+                      overflow: hidden; opacity: 0; transition: opacity 1.4s ease .3s; }
+    .hero-img-panel.loaded { opacity: 1; }
+    .hero-img-panel img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero-img-panel::before { content:''; position: absolute; inset: 0; z-index: 1;
+                               background: linear-gradient(to right,#f0e8dc 0%,transparent 32%); }
+    .hero-content { position: relative; z-index: 2; padding: 0 0 0 8%; max-width: 56%; }
+    .hero-h1 { font-family: var(--fd); font-size: clamp(3.4rem,5vw,5.2rem); line-height: 1.07;
+               color: var(--dark); font-weight: 400; letter-spacing: -.01em; margin-bottom: 22px; }
+    .hero-h1 em { color: #6b5a46; }
+    .hero-sub { max-width: 440px; margin-bottom: 36px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-scroll { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+                   opacity: 0; transition: opacity 1s ease 1.2s; }
+    .hero-scroll.show { opacity: .45; }
+    .hero-scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom,transparent,var(--dark2));
+                        animation: spulse 2s ease-in-out infinite; }
+    @keyframes spulse { 0%,100%{opacity:.3;transform:scaleY(.7)} 50%{opacity:1;transform:scaleY(1)} }
+
+    /* hero entrance */
+    .hero-enter { opacity: 0; transform: translateY(20px); transition: opacity .9s ease, transform .9s ease; }
+    .hero-enter.show { opacity: 1; transform: none; }
+    .hero-enter.d1 { transition-delay: .2s; }
+    .hero-enter.d2 { transition-delay: .4s; }
+    .hero-enter.d3 { transition-delay: .6s; }
+
+    /* ── OM OLIVIA ── */
+    #om { background: var(--bg-light); padding: 130px 0; }
+    .om-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .om-img { width: 100%; aspect-ratio: 4/3; border-radius: var(--r); overflow: hidden; margin-bottom: 24px; }
+    .om-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .om-img:hover img { transform: scale(1.03); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .stat-card { padding: 20px 14px; background: rgba(255,255,255,.65); border: 1px solid rgba(180,155,120,.2);
+                 border-radius: var(--r); text-align: center; }
+    .stat-n { font-family: var(--fd); font-size: 1.8rem; color: var(--dark2); font-weight: 400; margin-bottom: 3px; }
+    .stat-l { font-family: var(--fb); font-size: .62rem; color: var(--text-lt); letter-spacing: .05em; text-transform: uppercase; }
+
+    /* ── METOD (DARK) ── */
+    #metod { background: var(--dark); padding: 130px 0; position: relative; overflow: hidden; }
+    #metod::before { content:''; position:absolute; top:15%; right:-4%; width:420px; height:420px;
+                     border-radius:50%; background:radial-gradient(circle,rgba(160,120,85,.1) 0%,transparent 70%); }
+    .metod-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; }
+    .metod-card { padding: 40px 32px; background: rgba(255,255,255,.04); border-top: 1px solid rgba(255,255,255,.08);
+                  transition: background .4s; }
+    .metod-card:hover { background: rgba(160,120,85,.12); }
+    .metod-n { font-family: var(--fb); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase;
+               color: var(--accent); margin-bottom: 12px; }
+    .metod-t { font-family: var(--fd); font-size: 1.25rem; color: var(--cream); font-weight: 400; margin-bottom: 10px; }
+    .metod-d { font-family: var(--fb); font-size: .88rem; line-height: 1.75; color: #887870; font-weight: 300; }
+
+    /* ── FULLWIDTH IMAGE BREAK ── */
+    .img-break { position: relative; height: 480px; overflow: hidden; }
+    .img-break img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+    .img-break-overlay { position: absolute; inset: 0; background: rgba(46,40,32,.42);
+                         display: flex; align-items: center; justify-content: center; }
+    .img-break-quote { font-family: var(--fd); font-size: clamp(1.4rem,2.5vw,2.2rem); color: var(--cream);
+                       font-style: italic; text-align: center; max-width: 700px; padding: 0 40px;
+                       line-height: 1.45; }
+
+    /* ── BEHANDLING ── */
+    #behandling { background: var(--bg-alt); padding: 130px 0; }
+    .behandling-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 52px; }
+    .behandling-card { background: white; border-radius: var(--r); border: 1px solid rgba(180,155,120,.15);
+                       overflow: hidden; transition: transform .4s, box-shadow .4s; }
+    .behandling-card:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(61,53,48,.07); }
+    .behandling-card-img { height: 180px; overflow: hidden; }
+    .behandling-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .behandling-card:hover .behandling-card-img img { transform: scale(1.05); }
+    .behandling-card-body { padding: 24px 22px; }
+    .behandling-card-icon { font-size: 1.4rem; margin-bottom: 12px; }
+    .behandling-card-t { font-family: var(--fd); font-size: 1.1rem; color: var(--dark); font-weight: 500; margin-bottom: 8px; }
+    .behandling-card-d { font-family: var(--fb); font-size: .86rem; line-height: 1.75; color: var(--text-lt); font-weight: 300; }
+    .utsluss-box { background: rgba(160,120,85,.08); border: 1px solid rgba(160,120,85,.18);
+                   border-radius: var(--r); padding: 36px 44px; }
+    .utsluss-label { font-family: var(--fb); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+                     color: var(--accent); margin-bottom: 10px; }
+
+    /* ── HUT ── */
+    #hut { background: linear-gradient(135deg,#e8ddd0 0%,#d4c8b5 50%,#c2b5a0 100%); padding: 130px 0; }
+    .hut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-bottom: 64px; }
+    .hut-main-img { width: 100%; aspect-ratio: 3/4; border-radius: var(--r); overflow: hidden; }
+    .hut-main-img img { width: 100%; height: 100%; object-fit: cover; }
+    .hut-quote { margin-bottom: 28px; padding: 22px 26px; border-left: 2px solid var(--accent);
+                 background: rgba(160,120,85,.07); }
+    .hut-quote p { font-family: var(--fd); font-size: 1.05rem; line-height: 1.65; color: var(--dark2);
+                   font-style: italic; margin: 0; }
+    .hut-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hut-stat { padding: 18px 16px; background: rgba(160,120,85,.1); border-radius: var(--r); }
+    .hut-stat-n { font-family: var(--fd); font-size: 2rem; color: var(--dark2); font-weight: 400; margin-bottom: 6px; }
+    .hut-stat-d { font-family: var(--fb); font-size: .78rem; line-height: 1.65; color: var(--text); font-weight: 300; }
+    .hut-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: start; }
+    .hut-bottom-img { border-radius: var(--r); overflow: hidden; aspect-ratio: 4/3; }
+    .hut-bottom-img img { width: 100%; height: 100%; object-fit: cover; }
+    .hut-info-box { padding: 32px 36px; background: rgba(255,255,255,.55); border-radius: var(--r);
+                    border: 1px solid rgba(180,155,120,.2); }
+    .hut-name-box { padding: 32px 28px; background: rgba(61,53,48,.08); border-radius: var(--r); }
+    .hut-name { font-family: var(--fd); font-size: 1.4rem; color: var(--dark2); font-weight: 400;
+                font-style: italic; margin-bottom: 8px; }
+
+    /* ── SCHEMA ── */
+    #schema { background: var(--bg-light); padding: 130px 0; }
+    .schema-tabs { display: flex; border-bottom: 1px solid rgba(61,53,48,.12); margin-bottom: 36px; overflow-x: auto;
+                   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .schema-tab { font-family: var(--fb); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+                  padding: 13px 26px; background: none; border: none; border-bottom: 2px solid transparent;
+                  color: #8a7a6a; transition: all .3s; margin-bottom: -1px; white-space: nowrap; flex-shrink: 0; }
+    .schema-tab.active { border-bottom-color: currentColor; }
+    .schema-day-title { font-family: var(--fd); font-size: 1.7rem; color: var(--dark); font-weight: 400; margin-bottom: 28px; }
+    .schema-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+    .schema-item { display: flex; align-items: center; gap: 18px; padding: 14px 0;
+                   border-bottom: 1px solid rgba(61,53,48,.07); }
+    .schema-time { font-family: var(--fb); font-size: .72rem; letter-spacing: .06em;
+                   min-width: 42px; font-weight: 400; }
+    .schema-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; opacity: .7; }
+    .schema-act { font-family: var(--fb); font-size: .95rem; color: #4a3d33; font-weight: 300; }
+
+    /* ── MÅLGRUPP (DARK) ── */
+    #malgrupp { background: var(--dark); padding: 100px 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+    .tag { font-family: var(--fb); font-size: .78rem; color: #c0b0a0; padding: 8px 16px;
+           border: 1px solid rgba(255,255,255,.12); border-radius: 2px; letter-spacing: .04em; font-weight: 300; }
+    .quote-box { padding: 28px 32px; border-left: 2px solid var(--accent); background: rgba(160,120,85,.1); }
+
+    /* ── KOSTNADER (DARK) ── */
+    #kostnader { background: var(--dark2); padding: 100px 0; }
+    .kost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .kost-list { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+                 border-radius: var(--r); padding: 36px 32px; margin-bottom: 20px; }
+    .kost-list-label { font-family: var(--fb); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+                       color: var(--accent); margin-bottom: 18px; }
+    .kost-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .kost-item:last-child { border-bottom: none; }
+    .kost-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .kost-item-t { font-family: var(--fb); font-size: .9rem; color: #c0b0a0; font-weight: 300; }
+    .provotid { background: rgba(160,120,85,.15); border-radius: var(--r); padding: 22px 28px; }
+    .provotid p { font-family: var(--fd); font-size: 1.1rem; color: var(--cream); font-style: italic; margin: 0; }
+
+    /* ── TEAMET ── */
+    #team { background: var(--bg-light); padding: 130px 0; }
+    .team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+    .team-card { background: white; border-radius: var(--r); border: 1px solid rgba(180,155,120,.15);
+                 overflow: hidden; transition: transform .4s, box-shadow .4s; }
+    .team-card:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(61,53,48,.08); }
+    .team-card-bar { height: 4px; }
+    .team-card-img { width: 100%; aspect-ratio: 3/4; overflow: hidden; }
+    .team-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: top center;
+                         transition: transform .5s; }
+    .team-card:hover .team-card-img img { transform: scale(1.04); }
+    .team-card-body { padding: 24px 22px; }
+    .team-name { font-family: var(--fd); font-size: 1.1rem; color: var(--dark); font-weight: 500; margin-bottom: 4px; }
+    .team-role { font-family: var(--fb); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+    .team-creds { overflow: hidden; max-height: 0; transition: max-height .5s ease; }
+    .team-creds.open { max-height: 600px; }
+    .team-cred { display: flex; gap: 10px; margin-bottom: 8px; }
+    .team-cred-dot { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+    .team-cred-t { font-family: var(--fb); font-size: .82rem; line-height: 1.7; color: var(--text-lt); font-weight: 300; }
+    .team-toggle { background: none; border: none; font-family: var(--fb); font-size: .72rem;
+                   letter-spacing: .08em; text-transform: uppercase; padding: 8px 0 0;
+                   display: flex; align-items: center; gap: 6px; transition: color .3s; }
+    .team-toggle-arrow { display: inline-block; transition: transform .3s; }
+    .team-toggle.open .team-toggle-arrow { transform: rotate(180deg); }
+    .team-dogs { background: linear-gradient(135deg,#e8ddd0,#d4c8b5); border-radius: var(--r); overflow: hidden; }
+    .supervision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+    .supervision-card { background: rgba(160,120,85,.07); border: 1px solid rgba(160,120,85,.15);
+                        border-radius: var(--r); padding: 28px 32px; }
+    .supervision-label { font-family: var(--fb); font-size: .66rem; letter-spacing: .12em;
+                         text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .supervision-name { font-family: var(--fd); font-size: 1.1rem; color: var(--dark); font-weight: 500; margin-bottom: 4px; }
+    .supervision-q { font-family: var(--fb); font-size: .82rem; color: var(--text-lt); font-weight: 300; margin-bottom: 8px; }
+    .supervision-note { font-family: var(--fb); font-size: .82rem; color: var(--accent); font-weight: 400; }
+    .audit-bar { margin-top: 16px; padding: 22px 32px; background: rgba(255,255,255,.7);
+                 border: 1px solid rgba(180,155,120,.15); border-radius: var(--r); }
+    .audit-bar p { font-family: var(--fb); font-size: .82rem; line-height: 1.8; color: var(--text-lt); font-weight: 300; }
+    .audit-bar strong { font-weight: 400; color: var(--text); }
+
+    /* ── GALLERI ── */
+    #galleri { background: var(--bg); padding: 130px 0; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(4,1fr); grid-auto-rows: 260px; gap: 8px; }
+    .gallery-item { overflow: hidden; border-radius: var(--r); cursor: pointer; position: relative; }
+    .gallery-item.wide { grid-column: span 2; }
+    .gallery-item.tall { grid-row: span 2; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-item-overlay { position: absolute; inset: 0; background: rgba(46,40,32,0);
+                            transition: background .3s; display: flex; align-items: center; justify-content: center; }
+    .gallery-item:hover .gallery-item-overlay { background: rgba(46,40,32,.25); }
+    .gallery-zoom { opacity: 0; transition: opacity .3s; color: white; font-size: 1.5rem; }
+    .gallery-item:hover .gallery-zoom { opacity: 1; }
+
+    /* Lightbox */
+    #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 1000;
+                display: flex; align-items: center; justify-content: center;
+                opacity: 0; pointer-events: none; transition: opacity .3s; }
+    #lightbox.open { opacity: 1; pointer-events: all; }
+    #lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 2px; }
+    #lightbox-close { position: absolute; top: 24px; right: 32px; background: none; border: none;
+                      color: white; font-size: 2rem; cursor: pointer; opacity: .7; transition: opacity .2s; }
+    #lightbox-close:hover { opacity: 1; }
+
+    /* ── KONTAKT ── */
+    #kontakt { background: linear-gradient(135deg,var(--dark) 0%,var(--dark2) 60%,#4a403a 100%); padding: 130px 0; }
+    .kontakt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .kontakt-info-item { margin-bottom: 20px; }
+    .kontakt-info-label { font-family: var(--fb); font-size: .66rem; letter-spacing: .12em;
+                          text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+    .kontakt-info-val { font-family: var(--fb); font-size: .95rem; color: #c8b8a8; font-weight: 300; }
+    .kontakt-note { margin-top: 32px; padding: 20px 24px; background: rgba(255,255,255,.05);
+                    border-radius: var(--r); border: 1px solid rgba(255,255,255,.08); }
+    .kontakt-note p { font-family: var(--fb); font-size: .82rem; line-height: 1.75; color: #b0a090; font-weight: 300; }
+    .kontakt-form-wrap { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+                         border-radius: var(--r); padding: 44px 38px; }
+    .kontakt-form-title { font-family: var(--fd); font-size: 1.4rem; color: var(--cream); font-weight: 400; margin-bottom: 26px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-family: var(--fb); font-size: .66rem; letter-spacing: .12em;
+                  text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+    .form-input { width: 100%; padding: 12px 14px; background: rgba(255,255,255,.06);
+                  border: 1px solid rgba(255,255,255,.12); border-radius: 2px; color: #d0c0b0;
+                  font-family: var(--fb); font-size: .92rem; outline: none; transition: border-color .3s; }
+    .form-input:focus { border-color: rgba(160,120,85,.6); }
+    .form-input::placeholder { color: rgba(200,180,160,.42); }
+    textarea.form-input { resize: vertical; }
+    .form-submit { background: var(--accent); color: var(--cream); font-family: var(--fb); font-size: .78rem;
+                   letter-spacing: .1em; text-transform: uppercase; padding: 14px 28px; border: none;
+                   border-radius: var(--r); cursor: pointer; transition: background .3s; margin-top: 4px; }
+    .form-submit:hover { background: #8a6845; }
+    .form-success { display: none; padding: 20px; background: rgba(122,144,101,.2); border: 1px solid rgba(122,144,101,.4);
+                    border-radius: var(--r); font-family: var(--fb); font-size: .9rem; color: #c8d8b8; text-align: center; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--dark3); padding: 56px 0 36px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 44px; }
+    .footer-logo { font-family: var(--fd); font-size: 1.5rem; color: var(--cream); font-style: italic; margin-bottom: 12px; }
+    .footer-desc { font-family: var(--fb); font-size: .82rem; color: #6a5a4a; line-height: 1.75; font-weight: 300; margin-bottom: 16px; }
+    .footer-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-badge { font-family: var(--fb); font-size: .62rem; color: var(--accent); padding: 4px 10px;
+                    border: 1px solid rgba(160,120,85,.35); border-radius: 2px; letter-spacing: .06em; text-transform: uppercase; }
+    .footer-col-title { font-family: var(--fb); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase;
+                        color: var(--accent); margin-bottom: 14px; }
+    .footer-col p { font-family: var(--fb); font-size: .82rem; color: #6a5a4a; line-height: 2; font-weight: 300; }
+    .footer-col a { display: block; font-family: var(--fb); font-size: .82rem; color: #6a5a4a;
+                    line-height: 2.1; font-weight: 300; transition: color .3s; }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.05); padding-top: 22px;
+                     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .footer-bottom p { font-family: var(--fb); font-size: .72rem; color: #3d3028; font-weight: 300; }
+    .footer-bottom p:last-child { font-style: italic; }
+
+    /* ── BACK TO TOP ── */
+    #back-top { position: fixed; bottom: 32px; right: 32px; z-index: 100;
+                width: 44px; height: 44px; background: var(--dark2); color: var(--cream);
+                border: none; border-radius: 2px; font-size: 1.1rem; display: flex; align-items: center;
+                justify-content: center; opacity: 0; pointer-events: none; transition: all .3s;
+                cursor: pointer; }
+    #back-top.show { opacity: 1; pointer-events: all; }
+    #back-top:hover { background: var(--accent); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1023px) {
+      .wrap { padding: 0 40px; }
+      #navbar { padding: 13px 40px; }
+      #navbar.scrolled { padding: 13px 40px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-img-panel { width: 42%; }
+      .hero-content { max-width: 62%; padding: 0 0 0 40px; }
+      .hero-h1 { font-size: 3.8rem; }
+      .om-grid, .hut-grid, .kost-grid, .kontakt-grid { grid-template-columns: 1fr; gap: 44px; }
+      .metod-grid { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .behandling-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .gallery-item.wide { grid-column: span 1; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .hut-bottom { grid-template-columns: 1fr 1fr; }
+      #om, #metod, #behandling, #hut, #schema, #kostnader, #team, #galleri, #kontakt { padding: 80px 0; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .supervision-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 639px) {
+      .wrap { padding: 0 24px; }
+      #navbar { padding: 13px 20px; }
+      #navbar.scrolled { padding: 13px 20px; }
+      .hero-img-panel { display: none; }
+      .hero-content { max-width: 100%; padding: 80px 24px 60px; }
+      .hero-h1 { font-size: 3rem; }
+      .btn-primary, .btn-outline { padding: 13px 22px; }
+      .metod-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .behandling-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; }
+      .gallery-item.tall { grid-row: span 1; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .schema-items { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .hut-bottom { grid-template-columns: 1fr; }
+      .schema-tab { padding: 11px 15px; }
+      .img-break { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════ NAV ════════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Olivia</a>
+  <div class="nav-links">
+    <a href="#om">Om Olivia</a>
+    <a href="#metod">Modellen</a>
+    <a href="#behandling">Behandling</a>
+    <a href="#hut">HUT</a>
+    <a href="#schema">Schema</a>
+    <a href="#team">Teamet</a>
+    <a href="#kontakt" class="nav-cta">Kontakta oss</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Meny">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mobile-menu">
+  <a href="#om"        onclick="closeMobile()">Om Olivia</a>
+  <a href="#metod"     onclick="closeMobile()">Modellen</a>
+  <a href="#behandling"onclick="closeMobile()">Behandling</a>
+  <a href="#hut"       onclick="closeMobile()">HUT</a>
+  <a href="#schema"    onclick="closeMobile()">Schema</a>
+  <a href="#team"      onclick="closeMobile()">Teamet</a>
+  <a href="#kontakt"   onclick="closeMobile()" class="nav-cta">Kontakta oss</a>
+</div>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="hero">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-img-panel" id="hero-panel">
+    <img src="images/OliviaAB_ByLivDarcyStudio2026-50.jpg"
+         alt="Tre kvinnor på bryggan vid sjön — gemenskap på Olivia"
+         loading="eager">
+  </div>
+  <div class="hero-content">
+    <div class="hero-enter d1">
+      <p class="eyebrow">Strukturerad öppenvård sedan 1996</p>
+    </div>
+    <div class="hero-enter d2">
+      <h1 class="hero-h1">En plats att<br><em>hitta sig</em><br>själv igen</h1>
+    </div>
+    <div class="hero-enter d3">
+      <p class="body-text hero-sub">
+        Strukturerad öppenvård i Västerås för kvinnor från 18 år. Behandlingen pågår vardagar 8:30–15:00 — struktur och frihet i ett och samma program.
+      </p>
+      <div class="hero-btns">
+        <a href="#metod" class="btn-primary">Läs om behandlingen</a>
+        <a href="#kontakt" class="btn-outline">Kontakta oss</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll" id="hero-scroll">
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- ════════════ OM OLIVIA ════════════ -->
+<section id="om">
+  <div class="wrap">
+    <div class="om-grid">
+      <div>
+        <div class="fade">
+          <p class="eyebrow">Om Olivia</p>
+          <h2 class="h2">Vi har funnits<br><em>här sedan 1996</em></h2>
+        </div>
+        <div class="fade d1">
+          <p class="body-text" style="margin-bottom:18px">
+            Olivia är en strukturerad öppenvårdsbehandling för kvinnor. Våra lokaler ligger på Östermälarstrand i Västerås med bra bussförbindelser. Verksamheten bedrivs vardagar 8:30–15:00 med obligatorisk närvaro.
+          </p>
+          <p class="body-text" style="margin-bottom:18px">
+            Vi har ett HVB-tillstånd från IVO och tar emot upp till 16 kvinnor från 18 år och uppåt. Strukturen påminner om ett behandlingshem — med den skillnaden att du sover hemma.
+          </p>
+          <p class="body-text" style="margin-bottom:18px">
+            Arbetet bedrivs utifrån ett eklektiskt synsätt med grund i kognitiva och psykodynamiska metoder. Behandlingen är traumainformerad och varje del av konceptet bygger på evidensbaserad praktik.
+          </p>
+          <p class="body-text" style="margin-bottom:18px">
+            Behandlingstiden brukar vara runt ett år. Vistelsen är frivillig och utgår från att du själv vill göra din behandling här.
+          </p>
+          <p class="body-text">
+            Drogfrihet råder på Olivia och vi kontrollerar detta via urin-, utandnings- och salivprover.
+          </p>
+        </div>
+      </div>
+      <div>
+        <div class="fade d1">
+          <div class="om-img">
+            <img src="images/OliviaAB_ByLivDarcyStudio2026-13.jpg"
+                 alt="Olivias team — erfarna och engagerade behandlare"
+                 loading="lazy">
+          </div>
+        </div>
+        <div class="fade d2">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-n">1996</div><div class="stat-l">Grundat</div></div>
+            <div class="stat-card"><div class="stat-n">2004</div><div class="stat-l">Som Olivia</div></div>
+            <div class="stat-card"><div class="stat-n">16</div><div class="stat-l">Platser</div></div>
+            <div class="stat-card"><div class="stat-n">~1 år</div><div class="stat-l">Behandlingstid</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ OLIVIAMETODEN (DARK) ════════════ -->
+<section id="metod">
+  <div class="wrap">
+    <div class="fade">
+      <p class="eyebrow light">Oliviamodellen</p>
+      <h2 class="h2 light">Behandling som<br><em>utgår från hela dig</em></h2>
+      <p class="body-text light" style="max-width:500px;margin-bottom:56px">
+        Vår modell möter varje kvinna där hon är. Eklektisk i sin form, traumamedveten i sitt hjärta — alltid med respekt för din historia och dina resurser.
+      </p>
+    </div>
+    <div class="metod-grid">
+      <div class="metod-card fade"><div class="metod-n">01</div><h3 class="metod-t">Eklektisk grund</h3><p class="metod-d">Kognitiva och psykodynamiska metoder kombineras för att möta varje kvinnas unika behov och historia.</p></div>
+      <div class="metod-card fade d1"><div class="metod-n">02</div><h3 class="metod-t">Traumainformerad</h3><p class="metod-d">Vi förstår strukturen kring trauma och anpassar behandlingen med traumamedveten omsorg i centrum.</p></div>
+      <div class="metod-card fade d2"><div class="metod-n">03</div><h3 class="metod-t">Evidensbaserad</h3><p class="metod-d">Varje del i konceptet bygger på evidensbaserad praktik — det sammanlagda innehållet ger resultatet.</p></div>
+      <div class="metod-card fade d3"><div class="metod-n">04</div><h3 class="metod-t">Helhetssyn</h3><p class="metod-d">Vi ser hela människan och arbetar på flera plan parallellt: kropp, känsla, relation och vardagsliv.</p></div>
+      <div class="metod-card fade d4"><div class="metod-n">05</div><h3 class="metod-t">Frivillighet</h3><p class="metod-d">Vistelsen är frivillig och utgår från din vilja att förändra. Du kan avsluta din plats när du vill.</p></div>
+      <div class="metod-card fade d5"><div class="metod-n">06</div><h3 class="metod-t">Lång erfarenhet</h3><p class="metod-d">Vi har arbetat med denna målgrupp sedan 1995 och kontinuerligt utvecklat vår modell utifrån erfarenhet och forskning.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FULLWIDTH IMAGE BREAK ════════════ -->
+<div class="img-break fade">
+  <img src="images/OliviaAB_ByLivDarcyStudio2026-57.jpg"
+       alt="Lugn och återhämtning vid vattnet"
+       loading="lazy">
+  <div class="img-break-overlay">
+    <p class="img-break-quote">"Alla har hittat sitt sätt att hantera sitt liv. Här försöker vi se helheten och arbeta på flera plan parallellt."</p>
+  </div>
+</div>
+
+<!-- ════════════ BEHANDLINGSINNEHÅLL ════════════ -->
+<section id="behandling">
+  <div class="wrap">
+    <div class="fade">
+      <p class="eyebrow">Behandlingsinnehåll</p>
+      <h2 class="h2">Strukturerat innehåll —<br><em>med mening i varje moment</em></h2>
+      <p class="body-text" style="max-width:560px;margin-bottom:56px">
+        Alla är inskrivna på heltid och alla delar i schemat är lika viktiga. Innehållet är noggrant utvalt utifrån beprövad erfarenhet och empirisk grund för att ge goda förutsättningar för ett verkligt förändringsarbete.
+      </p>
+    </div>
+    <div class="behandling-grid">
+
+      <div class="behandling-card fade">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-32.jpg" alt="Massage — kroppsomsorg i behandlingen" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Massage</h3>
+          <p class="behandling-card-d">Professionell massage som en del av behandlingen — kroppen bär minnen och behöver omsorg.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d1">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-7.jpg" alt="Yoga och rörelse på Olivia" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Yoga</h3>
+          <p class="behandling-card-d">Rörelse och andning för att återskapa kontakt med kroppen och stilla nervsystemet.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d2">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-1.jpg" alt="NADA-akupunktur — öronakupunktur" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">NADA-akupunktur</h3>
+          <p class="behandling-card-d">Öronakupunktur (NADA-protokollet) för avslappning, stressreglering och minskat sugsug.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d1">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-3.jpg" alt="Enskilda samtal och individuell terapi" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Enskilda samtal</h3>
+          <p class="behandling-card-d">Individuell terapi anpassad till din historia — kognitiv, psykodynamisk eller affektfokuserad.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d2">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-5.jpg" alt="Temagrupper och bearbetning" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Temagrupper</h3>
+          <p class="behandling-card-d">Strukturerade grupper kring relationer, känslor, gränser, återfall och livet i förändring.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d3">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-25.jpg" alt="Terapigrupp med legitimerad psykoterapeut" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Terapigrupp</h3>
+          <p class="behandling-card-d">Djupare gruppterapi för bearbetning av underliggande teman med legitimerad psykoterapeut.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-31.jpg" alt="Matlagning i grupp på Olivia" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Matlagning i grupp</h3>
+          <p class="behandling-card-d">Köksgrupper om tre och tre — mat är en del av att må bra och bygga vardag igen.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d1">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-40.jpg" alt="Träning och fysisk aktivitet" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Träning & rörelse</h3>
+          <p class="behandling-card-d">Fysisk aktivitet på Friskis & Svettis samt stavgång 2,5 km — kroppen stärks parallellt med sinnet.</p>
+        </div>
+      </div>
+
+      <div class="behandling-card fade d2">
+        <div class="behandling-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-54.jpg" alt="Utflykter och aktiviteter — gemenskap i naturen" loading="lazy">
+        </div>
+        <div class="behandling-card-body">
+          <h3 class="behandling-card-t">Utflykter & aktiviteter</h3>
+          <p class="behandling-card-d">Ungefär en gång i månaden gör vi något annat: skog, natur, fiske, ridning, museum, Stockholm, Bodaborg, slalom eller skridskor.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="utsluss-box fade">
+      <p class="utsluss-label">Utslussning</p>
+      <p class="body-text">
+        Utslussningen anpassas efter individen. Vissa återgår till arbetsplatsen, andra börjar studera eller praktisera. Vi ser gärna att alla professionella kring en klient samarbetar — med täta uppföljningsträffar och kontakter med placerande handläggare.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ HUT ════════════ -->
+<section id="hut">
+  <div class="wrap">
+    <div class="hut-grid">
+      <div class="fade">
+        <div class="hut-main-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-45.jpg"
+               alt="Hästunderstödd terapi — klient och behandlare med Gledi"
+               loading="lazy">
+        </div>
+      </div>
+      <div>
+        <div class="fade d1">
+          <p class="eyebrow">Hästunderstödd terapi — HUT</p>
+          <h2 class="h2">Gledi –<br><em>vår islandshäst</em><br>och terapipartner</h2>
+        </div>
+        <div class="fade d2">
+          <p class="body-text" style="margin-bottom:16px">
+            I mötet med hästen uppstår något unikt. Hästunderstödd terapi (HUT) är inte ridterapi — det är en terapiform där terapeuten använder sin grundprofession med hästen som medarbetare.
+          </p>
+          <p class="body-text" style="margin-bottom:16px">
+            Terapeuten arbetar inom en tydlig triangel: häst, terapeut och klient. Målen är konceptualiserade av terapeuten och välkända för klienten, utifrån den behandlingsplanering som finns på Olivia.
+          </p>
+          <p class="body-text" style="margin-bottom:24px">
+            Problemområden kan vara gränser, stressreducering, anknytning, affektreglering, relationer, självkännedom, självkänsla och återfallsprevention.
+          </p>
+        </div>
+        <div class="fade d3">
+          <div class="hut-quote">
+            <p>"En häst dömer aldrig. Den vet inget om din historia — den finns där för dig just då."</p>
+          </div>
+          <div class="hut-stats">
+            <div class="hut-stat">
+              <div class="hut-stat-n">8×</div>
+              <p class="hut-stat-d">Större sannolikhet att fullfölja behandling med HUT (Kern-Godal, 2016)</p>
+            </div>
+            <div class="hut-stat">
+              <div class="hut-stat-n">6×</div>
+              <p class="hut-stat-d">Snabbare relationsskapande mellan behandlare och klient med häst (norsk forskning)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hut-bottom fade">
+      <div class="hut-bottom-img">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-35.jpg" alt="Gledi — Olivias islandshäst och terapipartner" loading="lazy">
+      </div>
+      <div class="hut-info-box">
+        <p class="utsluss-label">Om HUT i Sverige &amp; världen</p>
+        <p class="body-text">
+          I USA, Israel, Norge och Finland används hästunderstödd terapi flitigt, bland annat i behandling av personer med beroende och människor med PTSD, trauma och stressrelaterad ohälsa. HUT växer som terapiform även i Sverige. Olivia är aktiva i Organisationen Hästunderstödda Insatser i Sverige (OHI).
+        </p>
+      </div>
+      <div class="hut-name-box">
+        <p class="hut-name">Gledi fra Minni Völlum</p>
+        <p class="body-text" style="font-size:.82rem">Islandshäst, född 2007. Vår terapipartner och en älskad del av Olivias vardag.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ SCHEMA ════════════ -->
+<section id="schema">
+  <div class="wrap">
+    <div class="fade">
+      <p class="eyebrow">Veckans struktur</p>
+      <h2 class="h2">En dag med <em>mening och riktning</em></h2>
+      <p class="body-text" style="max-width:500px;margin-bottom:48px">
+        Verksamheten pågår vardagar 8:30–15:00 med obligatorisk närvaro. Strukturen liknar ett behandlingshem — men du sover hemma.
+      </p>
+    </div>
+    <div class="fade d1">
+      <div class="schema-tabs" id="schema-tabs">
+        <button class="schema-tab active" data-day="0" style="color:#7a9065">Måndag</button>
+        <button class="schema-tab" data-day="1" style="">Tisdag</button>
+        <button class="schema-tab" data-day="2" style="">Onsdag</button>
+        <button class="schema-tab" data-day="3" style="">Torsdag</button>
+        <button class="schema-tab" data-day="4" style="">Fredag</button>
+      </div>
+      <h3 class="schema-day-title" id="schema-title">Måndag</h3>
+      <div class="schema-items" id="schema-items"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ MÅLGRUPP (DARK) ════════════ -->
+<section id="malgrupp" style="background:var(--dark);padding:100px 0">
+  <div class="wrap">
+    <div class="fade">
+      <p class="eyebrow light">Vem vi möter</p>
+      <h2 class="h2 light">Bakgrunden är unik<br><em>för varje kvinna</em></h2>
+      <p class="body-text light" style="max-width:580px;margin-bottom:44px">
+        Det gemensamma för de kvinnor vi möter är att de har svårt att få livet att fungera. Orsakerna är lika många som det finns kvinnor — men ofta handlar det om överkonsumtion av alkohol, mediciner eller droger, med en historia bakom.
+      </p>
+    </div>
+    <div class="fade d1">
+      <div class="tags">
+        <span class="tag">Alkoholöverkonsumtion</span><span class="tag">Medicin- eller drogberoende</span>
+        <span class="tag">Psykisk ohälsa</span><span class="tag">Trauma &amp; PTSD</span>
+        <span class="tag">Neuropsykiatriska diagnoser</span><span class="tag">Kriminalitet</span>
+        <span class="tag">Självskadebeteende</span><span class="tag">Smärtproblematik</span>
+        <span class="tag">Våld i nära relation</span><span class="tag">Relationsproblem</span>
+        <span class="tag">Medberoende</span><span class="tag">Sociala problem</span>
+      </div>
+      <div class="quote-box">
+        <p class="body-text light">"Alla har hittat sitt sätt att hantera sitt liv — oftast inte så konstruktivt. Här försöker vi se helheten och arbeta på flera plan parallellt."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ KOSTNADER (DARK) ════════════ -->
+<section id="kostnader">
+  <div class="wrap">
+    <div class="kost-grid">
+      <div class="fade">
+        <p class="eyebrow light">Kostnader</p>
+        <h2 class="h2 light">Finansiering<br><em>via kommunen</em></h2>
+        <p class="body-text light" style="margin-bottom:28px">
+          Oftast är placeringen på Olivia ett bistånd från socialtjänsten — en s.k. SoL-placering. Kommunen bekostar då platsen. Arbetsgivare kan också stå för kostnaden för en anställd.
+        </p>
+        <p class="body-text light" style="margin-bottom:8px">
+          Vi har ibland placeringar utifrån §27 LVM samt kriminalvårdens olika påföljder.
+        </p>
+        <p class="body-text light">
+          Kostnaden för behandlingen faktureras under innestående månad.
+        </p>
+      </div>
+      <div class="fade d2">
+        <div class="kost-list">
+          <p class="kost-list-label">Ingår i kostnaden</p>
+          <div class="kost-item"><div class="kost-dot"></div><span class="kost-item-t">Behandlingsprogrammet i sin helhet</span></div>
+          <div class="kost-item"><div class="kost-dot"></div><span class="kost-item-t">Frukost och lunch varje dag</span></div>
+          <div class="kost-item"><div class="kost-dot"></div><span class="kost-item-t">Urinprover, utandningsprover och salivprover</span></div>
+          <div class="kost-item"><div class="kost-dot"></div><span class="kost-item-t">Träningskort (Friskis &amp; Svettis)</span></div>
+          <div class="kost-item"><div class="kost-dot"></div><span class="kost-item-t">Alla aktiviteter och utflykter</span></div>
+        </div>
+        <div class="provotid">
+          <p>Placeringen inleds alltid med en 14 dagars prövotid.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ TEAMET ════════════ -->
+<section id="team">
+  <div class="wrap">
+    <div class="fade">
+      <p class="eyebrow">Vi som jobbar på Olivia</p>
+      <h2 class="h2">Erfarna människor –<br><em>med hjärtat på rätt ställe</em></h2>
+      <p class="body-text" style="max-width:520px;margin-bottom:52px">
+        Vår personal har lång erfarenhet av arbete med beroende och psykisk ohälsa. Alla är engagerade i sin kompetensutveckling och handleds regelbundet.
+      </p>
+    </div>
+    <div class="team-grid">
+
+      <!-- Annika -->
+      <div class="team-card fade">
+        <div class="team-card-bar" style="background:#8a7a6a"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-20.jpg" alt="Annika Allared — Föreståndare" loading="lazy">
+        </div>
+        <div class="team-card-body">
+          <h3 class="team-name">Annika Allared</h3>
+          <p class="team-role" style="color:#8a7a6a">Föreståndare / Verksamhetschef</p>
+          <div class="team-creds" id="creds-0">
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Missbrukarvårdsprogrammet, fil.kand sociologi</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Steg 1-terapeut, kognitiv och psykodynamisk inriktning</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">OHI-certifierad inom hästunderstödda terapier</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Certifierad inom EMDR och stress/trauma-modellen</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Arbetat med beroende sedan 1996, på Olivia sedan 2001</span></div>
+          </div>
+          <button class="team-toggle" style="color:#8a7a6a" onclick="toggleCreds(0,this)">
+            Visa utbildningar <span class="team-toggle-arrow">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Agneta -->
+      <div class="team-card fade d1">
+        <div class="team-card-bar" style="background:#7a8f8a"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-30.jpg" alt="Agneta Semb — Biträdande föreståndare" loading="lazy">
+        </div>
+        <div class="team-card-body">
+          <h3 class="team-name">Agneta Semb</h3>
+          <p class="team-role" style="color:#7a8f8a">Biträdande föreståndare</p>
+          <div class="team-creds" id="creds-1">
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Socionom, Umeå Universitet</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Legitimerad psykoterapeut</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Utbildad inom EMDR och affektfokuserad terapi</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Arbetat med beroende sedan 1985, på Olivia sedan 2004</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Pensionär som deltar i verksamhetsutveckling och leder gruppterapi</span></div>
+          </div>
+          <button class="team-toggle" style="color:#7a8f8a" onclick="toggleCreds(1,this)">
+            Visa utbildningar <span class="team-toggle-arrow">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Marita -->
+      <div class="team-card fade d2">
+        <div class="team-card-bar" style="background:#9a8070"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-17.jpg" alt="Marita Jansson — Behandlare" loading="lazy">
+        </div>
+        <div class="team-card-body">
+          <h3 class="team-name">Marita Jansson</h3>
+          <p class="team-role" style="color:#9a8070">Behandlare / Köksansvar</p>
+          <div class="team-creds" id="creds-2">
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Fritidspedagog, Örebro Universitet</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Steg 1-terapeut, kognitiv inriktning</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Utbildad inom öronakupunktur (NADA) och prolonged exposure</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Certifierad inom stress och trauma-modellen</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Pågående EMDR-utbildning</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">På Olivia sedan 2006</span></div>
+          </div>
+          <button class="team-toggle" style="color:#9a8070" onclick="toggleCreds(2,this)">
+            Visa utbildningar <span class="team-toggle-arrow">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Malin -->
+      <div class="team-card fade d3">
+        <div class="team-card-bar" style="background:#7a9065"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-27.jpg" alt="Malin Kättström — Behandlare" loading="lazy">
+        </div>
+        <div class="team-card-body">
+          <h3 class="team-name">Malin Kättström</h3>
+          <p class="team-role" style="color:#7a9065">Behandlare</p>
+          <div class="team-creds" id="creds-3">
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Leg. sjuksköterska, Röda Korsets högskola</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Steg 1-terapeut, affektfokuserad psykodynamisk psykoterapi &amp; KBT</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">OHI-certifierad inom hästunderstödda terapier</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Certifierad inom stress och trauma-modellen</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Pågående EMDR-utbildning</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">På Olivia sedan 2017 (vikariat från 2006)</span></div>
+          </div>
+          <button class="team-toggle" style="color:#7a9065" onclick="toggleCreds(3,this)">
+            Visa utbildningar <span class="team-toggle-arrow">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sofia -->
+      <div class="team-card fade d4">
+        <div class="team-card-bar" style="background:#a07855"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-15.jpg" alt="Sofia Jynnesjö — Behandlare" loading="lazy">
+        </div>
+        <div class="team-card-body">
+          <h3 class="team-name">Sofia Jynnesjö</h3>
+          <p class="team-role" style="color:#a07855">Behandlare</p>
+          <div class="team-creds" id="creds-4">
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Beteendevetare</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Utbildad inom existentiell psykoterapi och KBT</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">Klar steg 1 inom psykoterapi (SAPU)</span></div>
+            <div class="team-cred"><span class="team-cred-dot">·</span><span class="team-cred-t">På Olivia sedan 2023</span></div>
+          </div>
+          <button class="team-toggle" style="color:#a07855" onclick="toggleCreds(4,this)">
+            Visa utbildningar <span class="team-toggle-arrow">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Terapihundar -->
+      <div class="team-dogs fade d5">
+        <div class="team-card-bar" style="background:#c8a878"></div>
+        <div class="team-card-img">
+          <img src="images/OliviaAB_ByLivDarcyStudio2026-22.jpg" alt="Ylva och Polly — terapihundar på Olivia" loading="lazy">
+        </div>
+        <div class="team-card-body" style="padding:24px 22px">
+          <h3 class="team-name">Ylva &amp; Polly</h3>
+          <p class="team-role" style="color:#a07855">Bedlingtonterriers · Terapihundar (2021)</p>
+          <p class="body-text" style="font-size:.86rem">Ylva och Polly är en älskad del av Olivias vardag och bidrar dagligen med närvaro, värme och lugn.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Handledning -->
+    <div class="supervision-grid">
+      <div class="supervision-card fade">
+        <p class="supervision-label">Handledning — psykoterapi</p>
+        <h4 class="supervision-name">Ann-Sofie Andersson</h4>
+        <p class="supervision-q">Socionom, leg. psykoterapeut med handledarutbildning</p>
+        <p class="supervision-note">Handledning 1½ timme varannan vecka</p>
+      </div>
+      <div class="supervision-card fade d1">
+        <p class="supervision-label">Handledning — HUT</p>
+        <h4 class="supervision-name">Christine Wadefjord</h4>
+        <p class="supervision-q">Leg. psykolog, leg. psykoterapeut, certifierad HUT, handledarutbildad</p>
+        <p class="supervision-note">Handledning för hästunderstödda insatser</p>
+      </div>
+    </div>
+
+    <div class="audit-bar fade">
+      <p>Vi har valt att ha en <strong>årlig revision</strong> av bokföringen, skött av auktoriserad revisor Jonas Pettersson, Crowe Howarth. Vi är medlemmar i <strong>Svenska Vård</strong> och <strong>Företagarförbundet</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ GALLERI ════════════ -->
+<section id="galleri">
+  <div class="wrap">
+    <div class="fade" style="margin-bottom:48px">
+      <p class="eyebrow">Bilder från Olivia</p>
+      <h2 class="h2">Vardagen vi<br><em>delar tillsammans</em></h2>
+    </div>
+    <div class="gallery-grid fade d1">
+      <div class="gallery-item wide" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-55.jpg" alt="Frihet och återhämtning vid Mälaren" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item tall" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-42.jpg" alt="Gledi — hästunderstödd terapi" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-2.jpg" alt="Omsorg och samtal" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-60.jpg" alt="Vår och förnyelse" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-50.jpg" alt="Gemenskap vid bryggan" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-37.jpg" alt="Ridning och HUT på gården" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-47.jpg" alt="Kontakt och tillit" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+      <div class="gallery-item wide" onclick="openLightbox(this)">
+        <img src="images/OliviaAB_ByLivDarcyStudio2026-11.jpg" alt="Olivias team i naturen" loading="lazy">
+        <div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ KONTAKT ════════════ -->
+<section id="kontakt">
+  <div class="wrap">
+    <div class="kontakt-grid">
+      <div class="fade">
+        <p class="eyebrow light">Kontakt</p>
+        <h2 class="h2 light">Välkommen att<br><em>höra av dig</em></h2>
+        <p class="body-text light" style="margin-bottom:40px">
+          Har du frågor om behandlingen, vill göra en placeringsförfrågan eller är du en kvinna som vill veta mer? Kontakta oss gärna — vi svarar vardagar 8:00–16:00.
+        </p>
+        <div class="kontakt-info-item"><p class="kontakt-info-label">Adress</p><p class="kontakt-info-val">Regattagatan 35, 723 48 Västerås</p></div>
+        <div class="kontakt-info-item"><p class="kontakt-info-label">Telefon</p><p class="kontakt-info-val"><a href="tel:+46218044360" style="color:#c8b8a8">021-80 44 36</a></p></div>
+        <div class="kontakt-info-item"><p class="kontakt-info-label">E-post</p><p class="kontakt-info-val"><a href="mailto:oliviaab@telia.com" style="color:#c8b8a8">oliviaab@telia.com</a></p></div>
+        <div class="kontakt-info-item"><p class="kontakt-info-label">Öppettider</p><p class="kontakt-info-val">Måndag–Fredag, 8:00–16:00</p></div>
+        <div class="kontakt-note">
+          <p>Är du intresserad av att komma till oss? Ta kontakt med socialtjänsten! Vi tar emot kvinnor från hela landet — det är fullt möjligt att pendla hit från kranskommunerna.</p>
+        </div>
+      </div>
+
+      <div class="fade d2">
+        <div class="kontakt-form-wrap">
+          <h3 class="kontakt-form-title">Skicka en förfrågan</h3>
+          <form id="contact-form" onsubmit="handleSubmit(event)">
+            <div class="form-group"><label class="form-label">Namn</label><input type="text" class="form-input" placeholder="Ditt namn" required></div>
+            <div class="form-group"><label class="form-label">E-post</label><input type="email" class="form-input" placeholder="din@epost.se" required></div>
+            <div class="form-group"><label class="form-label">Telefon</label><input type="tel" class="form-input" placeholder="+46 70-000 00 00"></div>
+            <div class="form-group"><label class="form-label">Organisation / Kommun</label><input type="text" class="form-input" placeholder="Socialtjänsten, Västerås stad..."></div>
+            <div class="form-group">
+              <label class="form-label">Meddelande</label>
+              <textarea class="form-input" rows="4" placeholder="Berätta kort om er förfrågan eller era frågor..."></textarea>
+            </div>
+            <button type="submit" class="form-submit">Skicka förfrågan</button>
+          </form>
+          <div class="form-success" id="form-success">
+            Tack för ditt meddelande! Vi hör av oss inom kort.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="footer-logo">Olivia</p>
+        <p class="footer-desc">Strukturerad Öppenvård för Kvinnor AB<br>Regattagatan 35, 723 48 Västerås</p>
+        <div class="footer-badges">
+          <span class="footer-badge">IVO-tillstånd</span>
+          <span class="footer-badge">Svenska Vård</span>
+          <span class="footer-badge">Företagarförbundet</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Kontakt</p>
+        <p>021-80 44 36<br>oliviaab@telia.com<br>Mån–Fre 8:00–16:00</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Navigation</p>
+        <a href="#om">Om Olivia</a>
+        <a href="#metod">Oliviamodellen</a>
+        <a href="#behandling">Behandling</a>
+        <a href="#hut">HUT</a>
+        <a href="#schema">Schema</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">&nbsp;</p>
+        <a href="#team">Teamet</a>
+        <a href="#galleri">Galleri</a>
+        <a href="#kontakt">Kontakt</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Olivia – Strukturerad Öppenvård för Kvinnor AB</p>
+      <p>Med omsorg designad för trygghet och värdighet</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Till toppen">↑</button>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ════════════ JAVASCRIPT ════════════ -->
+<script>
+  /* ── SCHEMA DATA ── */
+  const schemaData = [
+    { d:'Måndag', c:'#7a9065', items:[
+      {t:'08:30',a:'Frukost'},{t:'09:00',a:'Morgonmöte'},{t:'09:30',a:'Massage'},
+      {t:'11:00',a:'Samtalstider'},{t:'12:00',a:'Lunch'},{t:'13:00',a:'Massage'},
+      {t:'13:45',a:'Stavgång 2,5 km'},{t:'14:30',a:'Avslutning'},
+    ]},
+    { d:'Tisdag', c:'#8a7a9a', items:[
+      {t:'08:30',a:'Frukost'},{t:'09:00',a:'Morgonmöte'},{t:'10:00',a:'Temagrupp'},
+      {t:'11:00',a:'Samtalstider'},{t:'12:00',a:'Lunch'},{t:'13:00',a:'Avslappning / NADA'},
+      {t:'13:45',a:'Terapigrupp'},{t:'14:30',a:'Avslutning'},
+    ]},
+    { d:'Onsdag', c:'#a07855', items:[
+      {t:'08:30',a:'Frukost'},{t:'09:00',a:'Morgonmöte'},{t:'10:00',a:'Temagrupp'},
+      {t:'11:00',a:'Samtalstider'},{t:'12:00',a:'Lunch'},{t:'13:30',a:'Yoga'},{t:'14:30',a:'Avslutning'},
+    ]},
+    { d:'Torsdag', c:'#7a8f8a', items:[
+      {t:'08:30',a:'Frukost'},{t:'09:00',a:'Morgonmöte'},{t:'10:00',a:'Samtalstider'},
+      {t:'11:00',a:'Träning / Rörelse'},{t:'13:00',a:'Lunch'},{t:'14:00',a:'NADA-akupunktur'},{t:'15:00',a:'Avslutning'},
+    ]},
+    { d:'Fredag', c:'#9a7065', items:[
+      {t:'08:30',a:'Frukost'},{t:'09:00',a:'Morgonmöte'},{t:'09:30',a:'Samtalstider'},
+      {t:'10:30',a:'Städning / Massage / Kallbad'},{t:'12:00',a:'Lunch'},
+      {t:'13:00',a:'Massage'},{t:'13:40',a:'Fredagsmys / Avslutning'},{t:'14:30',a:'Slut för dagen'},
+    ]},
+  ];
+
+  let currentDay = 0;
+  function renderSchema(i) {
+    const day = schemaData[i];
+    document.getElementById('schema-title').textContent = day.d;
+    const el = document.getElementById('schema-items');
+    el.innerHTML = day.items.map(it => `
+      <div class="schema-item">
+        <span class="schema-time" style="color:${day.c}">${it.t}</span>
+        <div class="schema-dot" style="background:${day.c}"></div>
+        <span class="schema-act">${it.a}</span>
+      </div>`).join('');
+    document.querySelectorAll('.schema-tab').forEach((tab,j) => {
+      tab.classList.toggle('active', j === i);
+      tab.style.color = j === i ? schemaData[j].c : '#8a7a6a';
+      tab.style.borderBottomColor = j === i ? schemaData[j].c : 'transparent';
+    });
+  }
+  renderSchema(0);
+  document.getElementById('schema-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.schema-tab');
+    if (!btn) return;
+    renderSchema(parseInt(btn.dataset.day));
+  });
+
+  /* ── NAV ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+    document.getElementById('back-top').classList.toggle('show', window.scrollY > 400);
+  });
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    navbar.classList.toggle('menu-open', open);
+    const spans = hamburger.querySelectorAll('span');
+    if (open) {
+      spans[0].style.transform='rotate(45deg) translate(4px,4.5px)';
+      spans[1].style.transform='scaleX(0)';
+      spans[2].style.transform='rotate(-45deg) translate(4px,-4.5px)';
+    } else {
+      spans.forEach(s => s.style.transform='');
+    }
+  });
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    navbar.classList.remove('menu-open');
+    hamburger.querySelectorAll('span').forEach(s => s.style.transform='');
+  }
+
+  /* ── HERO ENTRANCE ── */
+  setTimeout(() => {
+    document.querySelectorAll('.hero-enter').forEach(el => el.classList.add('show'));
+    document.getElementById('hero-panel').classList.add('loaded');
+    setTimeout(() => document.getElementById('hero-scroll').classList.add('show'), 1200);
+  }, 80);
+
+  /* ── SCROLL FADE ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade').forEach(el => observer.observe(el));
+
+  /* ── TEAM ACCORDION ── */
+  function toggleCreds(i, btn) {
+    const el = document.getElementById('creds-' + i);
+    const open = el.classList.toggle('open');
+    btn.classList.toggle('open', open);
+    btn.childNodes[0].textContent = open ? 'Dölj ' : 'Visa utbildningar ';
+  }
+
+  /* ── LIGHTBOX ── */
+  function openLightbox(item) {
+    const src = item.querySelector('img').src;
+    const alt = item.querySelector('img').alt;
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-img').alt = alt;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  /* ── FORM ── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    document.getElementById('contact-form').style.display = 'none';
+    document.getElementById('form-success').style.display = 'block';
+    // TODO: Configure with Formspree or backend endpoint
+    // fetch('https://formspree.io/f/YOUR_ID', { method:'POST', body: new FormData(e.target) })
+  }
+</script>
+</body>
+</html>
