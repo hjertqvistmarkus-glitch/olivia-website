@@ -1,443 +1,312 @@
 import { useState, useEffect, useRef } from "react";
 
-const useInView = (threshold = 0.15) => {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
+/* ─── Fonts ─── */
+const FONTS = `@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap');`;
+
+/* ─── Breakpoint hook ─── */
+const useBP = () => {
+  const [w, setW] = useState(typeof window !== "undefined" ? window.innerWidth : 1200);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true); },
-      { threshold }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    const h = () => setW(window.innerWidth);
+    window.addEventListener("resize", h);
+    return () => window.removeEventListener("resize", h);
   }, []);
-  return [ref, inView];
+  return { mob: w < 640, tab: w >= 640 && w < 1024, desk: w >= 1024, w };
 };
 
-const FadeIn = ({ children, delay = 0, className = "" }) => {
-  const [ref, inView] = useInView();
+/* ─── Scroll fade ─── */
+const useInView = (t = 0.1) => {
+  const ref = useRef(null);
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setV(true); }, { threshold: t });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return [ref, v];
+};
+
+const Fade = ({ children, d = 0, s = {} }) => {
+  const [ref, v] = useInView();
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: inView ? 1 : 0,
-        transform: inView ? "translateY(0)" : "translateY(32px)",
-        transition: `opacity 0.9s ease ${delay}s, transform 0.9s ease ${delay}s`,
-      }}
-    >
+    <div ref={ref} style={{ opacity: v ? 1 : 0, transform: v ? "none" : "translateY(26px)", transition: `opacity .85s ease ${d}s, transform .85s ease ${d}s`, ...s }}>
       {children}
     </div>
   );
 };
 
+/* ─── Shared ─── */
+const Eyebrow = ({ t, dark }) => (
+  <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".72rem", letterSpacing: ".14em", textTransform: "uppercase", color: dark ? "#c8a070" : "#a07855", marginBottom: "18px", display: "flex", alignItems: "center", gap: "10px" }}>
+    <span style={{ width: "26px", height: "1px", background: dark ? "#c8a070" : "#a07855", flexShrink: 0 }} />{t}
+  </p>
+);
+
+const H2 = ({ children, light, sz }) => (
+  <h2 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: sz || "clamp(2rem,3.5vw,3.4rem)", lineHeight: 1.1, color: light ? "#f0e8dc" : "#2e2820", fontWeight: 400, marginBottom: "24px" }}>
+    {children}
+  </h2>
+);
+
+const Body = ({ children, light, s = {} }) => (
+  <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: "1rem", lineHeight: 1.85, color: light ? "#b0a090" : "#5c5048", fontWeight: 300, ...s }}>
+    {children}
+  </p>
+);
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
 const Nav = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sc, setSc] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    const h = () => setSc(window.scrollY > 50);
+    window.addEventListener("scroll", h);
+    return () => window.removeEventListener("scroll", h);
   }, []);
   const links = [
-    { label: "Om Olivia", href: "#om" },
-    { label: "Metoden", href: "#metod" },
-    { label: "Schema", href: "#schema" },
-    { label: "Teamet", href: "#team" },
-    { label: "Kontakt", href: "#kontakt" },
+    ["Om Olivia", "#om"], ["Metoden", "#metod"], ["Behandling", "#behandling"],
+    ["HUT", "#hut"], ["Schema", "#schema"], ["Teamet", "#team"], ["Kontakt", "#kontakt"],
   ];
   return (
-    <nav
-      style={{
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        padding: scrolled ? "14px 40px" : "22px 40px",
-        background: scrolled ? "rgba(252,249,244,0.96)" : "transparent",
-        backdropFilter: scrolled ? "blur(12px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(180,160,130,0.12)" : "none",
-        transition: "all 0.5s ease",
+    <>
+      <nav style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 200,
+        padding: compact ? "13px 20px" : sc ? "13px 48px" : "20px 48px",
+        background: sc || open ? "rgba(252,249,244,.97)" : "transparent",
+        backdropFilter: sc || open ? "blur(14px)" : "none",
+        borderBottom: sc || open ? "1px solid rgba(180,160,130,.14)" : "none",
+        transition: "all .45s ease",
         display: "flex", alignItems: "center", justifyContent: "space-between",
-      }}
-    >
-      <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.25rem", letterSpacing: "0.04em", color: "#3d3530", fontStyle: "italic" }}>
-        Olivia
-      </div>
-      <div style={{ display: "flex", gap: "36px", alignItems: "center" }}>
-        {links.map(l => (
-          <a key={l.href} href={l.href} style={{
-            fontFamily: "'DM Sans', sans-serif", fontSize: "0.85rem", letterSpacing: "0.06em",
-            color: "#5c5048", textDecoration: "none", textTransform: "uppercase",
-            transition: "color 0.3s", opacity: 0.85,
-          }}
-            onMouseEnter={e => e.target.style.color = "#a07855"}
-            onMouseLeave={e => e.target.style.color = "#5c5048"}
-          >{l.label}</a>
-        ))}
-        <a href="#kontakt" style={{
-          background: "#3d3530", color: "#f5ede2", fontFamily: "'DM Sans', sans-serif",
-          fontSize: "0.8rem", letterSpacing: "0.1em", textTransform: "uppercase",
-          padding: "10px 22px", textDecoration: "none", borderRadius: "2px",
-          transition: "background 0.3s",
-        }}
-          onMouseEnter={e => e.target.style.background = "#a07855"}
-          onMouseLeave={e => e.target.style.background = "#3d3530"}
-        >Kontakta oss</a>
-      </div>
-    </nav>
+      }}>
+        <a href="#" style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.3rem", letterSpacing: ".04em", color: "#3d3530", fontStyle: "italic", textDecoration: "none" }}>Olivia</a>
+        {!compact && (
+          <div style={{ display: "flex", gap: "28px", alignItems: "center" }}>
+            {links.map(([l, h]) => (
+              <a key={h} href={h} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".8rem", letterSpacing: ".06em", color: "#5c5048", textDecoration: "none", textTransform: "uppercase", transition: "color .3s" }}
+                onMouseEnter={e => e.target.style.color = "#a07855"} onMouseLeave={e => e.target.style.color = "#5c5048"}>{l}</a>
+            ))}
+            <a href="#kontakt" style={{ background: "#3d3530", color: "#f5ede2", fontFamily: "'DM Sans',sans-serif", fontSize: ".76rem", letterSpacing: ".1em", textTransform: "uppercase", padding: "10px 20px", textDecoration: "none", borderRadius: "2px", transition: "background .3s" }}
+              onMouseEnter={e => e.target.style.background = "#a07855"} onMouseLeave={e => e.target.style.background = "#3d3530"}>Kontakta oss</a>
+          </div>
+        )}
+        {compact && (
+          <button onClick={() => setOpen(o => !o)} style={{ background: "none", border: "none", cursor: "pointer", padding: "6px", display: "flex", flexDirection: "column", gap: "5px" }}>
+            {[0,1,2].map(i => (
+              <span key={i} style={{ display: "block", width: "24px", height: "1.5px", background: "#3d3530", transition: "all .3s",
+                transform: open ? i===0?"rotate(45deg) translate(4px,4.5px)":i===2?"rotate(-45deg) translate(4px,-4.5px)":"scaleX(0)" : "none" }} />
+            ))}
+          </button>
+        )}
+      </nav>
+      {compact && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(245,237,226,.99)", zIndex: 150, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "28px", opacity: open?1:0, pointerEvents: open?"all":"none", transition: "opacity .35s ease" }}>
+          {links.map(([l, h]) => (
+            <a key={h} href={h} onClick={() => setOpen(false)} style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.9rem", color: "#3d3530", textDecoration: "none", fontStyle: "italic" }}>{l}</a>
+          ))}
+          <a href="#kontakt" onClick={() => setOpen(false)} style={{ marginTop: "8px", background: "#3d3530", color: "#f5ede2", fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", letterSpacing: ".1em", textTransform: "uppercase", padding: "13px 30px", textDecoration: "none", borderRadius: "2px" }}>Kontakta oss</a>
+        </div>
+      )}
+    </>
   );
 };
 
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
 const Hero = () => {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setTimeout(() => setLoaded(true), 100); }, []);
+  const [on, setOn] = useState(false);
+  const { mob, tab } = useBP();
+  useEffect(() => { setTimeout(() => setOn(true), 80); }, []);
+  const compact = mob || tab;
   return (
-    <section style={{
-      minHeight: "100vh", position: "relative", overflow: "hidden",
-      display: "flex", alignItems: "center",
-      background: "linear-gradient(135deg, #f5ede2 0%, #ede3d4 40%, #e2d5c3 70%, #d6c9b4 100%)",
-    }}>
-      {/* Atmospheric circles */}
-      <div style={{
-        position: "absolute", top: "-10%", right: "-5%",
-        width: "600px", height: "600px", borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(196,168,130,0.18) 0%, transparent 70%)",
-        pointerEvents: "none",
-      }} />
-      <div style={{
-        position: "absolute", bottom: "5%", left: "-8%",
-        width: "500px", height: "500px", borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(167,186,163,0.15) 0%, transparent 70%)",
-        pointerEvents: "none",
-      }} />
+    <section style={{ minHeight: "100svh", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", background: "linear-gradient(135deg,#f5ede2 0%,#ede3d4 40%,#e2d5c3 70%,#d6c9b4 100%)", paddingTop: compact ? "72px" : 0 }}>
+      <div style={{ position: "absolute", top: "-10%", right: "-5%", width: "550px", height: "550px", borderRadius: "50%", background: "radial-gradient(circle,rgba(196,168,130,.18) 0%,transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: "5%", left: "-8%", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle,rgba(167,186,163,.14) 0%,transparent 70%)", pointerEvents: "none" }} />
 
-      {/* Right image panel */}
-      <div style={{
-        position: "absolute", right: 0, top: 0, bottom: 0, width: "45%",
-        opacity: loaded ? 1 : 0, transition: "opacity 1.4s ease 0.3s",
-        overflow: "hidden",
-      }}>
-        <div style={{
-          width: "100%", height: "100%",
-          background: "linear-gradient(160deg, #c8b99a 0%, #a89880 30%, #8d7a65 60%, #756455 100%)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          {/* Stylized nature scene using SVG */}
-          <svg viewBox="0 0 500 700" style={{ width: "100%", height: "100%", objectFit: "cover" }} preserveAspectRatio="xMidYMid slice">
+      {!mob && (
+        <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: tab?"42%":"46%", opacity: on?1:0, transition: "opacity 1.4s ease .3s", overflow: "hidden" }}>
+          <svg viewBox="0 0 500 700" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
             <defs>
-              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#d4c5a9" />
-                <stop offset="60%" stopColor="#b8a88a" />
-                <stop offset="100%" stopColor="#9a8870" />
-              </linearGradient>
-              <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7a8f6e" />
-                <stop offset="100%" stopColor="#5c6e52" />
-              </linearGradient>
-              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8aa4b8" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="#6b8a9e" stopOpacity="0.4" />
-              </linearGradient>
-              <filter id="blur1">
-                <feGaussianBlur stdDeviation="3" />
-              </filter>
+              <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d4c5a9"/><stop offset="60%" stopColor="#b8a88a"/><stop offset="100%" stopColor="#9a8870"/></linearGradient>
+              <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7a8f6e"/><stop offset="100%" stopColor="#5c6e52"/></linearGradient>
+              <filter id="bl"><feGaussianBlur stdDeviation="3"/></filter>
             </defs>
-            {/* Sky */}
-            <rect width="500" height="700" fill="url(#skyGrad)" />
-            {/* Distant hills */}
-            <ellipse cx="250" cy="420" rx="400" ry="120" fill="#8a9e82" opacity="0.5" filter="url(#blur1)" />
-            <ellipse cx="100" cy="450" rx="200" ry="90" fill="#7a906e" opacity="0.6" filter="url(#blur1)" />
-            <ellipse cx="420" cy="440" rx="180" ry="80" fill="#7a906e" opacity="0.5" filter="url(#blur1)" />
-            {/* Ground */}
-            <ellipse cx="250" cy="620" rx="350" ry="150" fill="url(#groundGrad)" />
-            {/* Water reflection */}
-            <ellipse cx="250" cy="540" rx="280" ry="40" fill="url(#waterGrad)" />
-            {/* Trees */}
-            <rect x="60" y="320" width="8" height="120" fill="#4a5e42" />
-            <ellipse cx="64" cy="300" rx="35" ry="55" fill="#5a7250" />
-            <ellipse cx="64" cy="280" rx="22" ry="35" fill="#6a8460" />
-            <rect x="380" y="340" width="7" height="100" fill="#4a5e42" />
-            <ellipse cx="384" cy="320" rx="28" ry="45" fill="#5a7250" />
-            <rect x="120" y="360" width="5" height="80" fill="#4a5e42" />
-            <ellipse cx="123" cy="345" rx="20" ry="30" fill="#4e6846" />
-            {/* Horse silhouette */}
-            <g transform="translate(200, 450)" fill="#3d3530" opacity="0.85">
-              <ellipse cx="60" cy="40" rx="55" ry="28" /> {/* body */}
-              <ellipse cx="100" cy="25" rx="20" ry="14" /> {/* neck area */}
-              <ellipse cx="115" cy="12" rx="14" ry="10" /> {/* head */}
-              <rect x="30" y="60" width="8" height="40" rx="4" /> {/* leg 1 */}
-              <rect x="50" y="60" width="8" height="38" rx="4" /> {/* leg 2 */}
-              <rect x="75" y="60" width="8" height="40" rx="4" /> {/* leg 3 */}
-              <rect x="90" y="58" width="8" height="38" rx="4" /> {/* leg 4 */}
-              <path d="M 10 40 Q 0 30 5 20 Q 8 28 15 38" fill="#3d3530" /> {/* tail */}
-              <line x1="118" y1="5" x2="125" y2="-5" stroke="#3d3530" strokeWidth="3" strokeLinecap="round" /> {/* ear */}
+            <rect width="500" height="700" fill="url(#sk)"/>
+            <ellipse cx="250" cy="420" rx="400" ry="120" fill="#8a9e82" opacity=".5" filter="url(#bl)"/>
+            <ellipse cx="100" cy="450" rx="200" ry="90" fill="#7a906e" opacity=".6" filter="url(#bl)"/>
+            <ellipse cx="250" cy="620" rx="350" ry="150" fill="url(#gr)"/>
+            <ellipse cx="250" cy="540" rx="280" ry="40" fill="#8aa4b8" opacity=".35"/>
+            <rect x="55" y="318" width="8" height="122" fill="#4a5e42"/>
+            <ellipse cx="59" cy="298" rx="35" ry="55" fill="#5a7250"/>
+            <ellipse cx="59" cy="278" rx="22" ry="35" fill="#6a8460"/>
+            <rect x="378" y="338" width="7" height="102" fill="#4a5e42"/>
+            <ellipse cx="382" cy="318" rx="28" ry="45" fill="#5a7250"/>
+            {/* Detailed horse */}
+            <g transform="translate(185,445)" fill="#3d3530" opacity=".88">
+              <ellipse cx="65" cy="42" rx="60" ry="30"/>
+              <ellipse cx="108" cy="26" rx="22" ry="16" transform="rotate(-8 108 26)"/>
+              <ellipse cx="125" cy="12" rx="15" ry="11" transform="rotate(-12 125 12)"/>
+              <circle cx="132" cy="9" r="3" fill="#1a1210"/>
+              <rect x="28" y="64" width="9" height="44" rx="4"/><rect x="50" y="64" width="9" height="42" rx="4"/>
+              <rect x="80" y="64" width="9" height="44" rx="4"/><rect x="100" y="62" width="9" height="42" rx="4"/>
+              <path d="M8 42 Q-4 30 2 18 Q6 28 14 40" fill="#3d3530"/>
             </g>
-            {/* Soft light overlay */}
-            <rect width="500" height="700" fill="rgba(255,240,210,0.08)" />
+            <rect width="500" height="700" fill="rgba(255,240,210,.05)"/>
           </svg>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right,#f0e8dc 0%,transparent 32%)" }}/>
         </div>
-        {/* Gradient fade into left */}
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "linear-gradient(to right, #f5ede2 0%, transparent 30%)",
-        }} />
-      </div>
+      )}
 
-      {/* Left content */}
-      <div style={{
-        position: "relative", zIndex: 2,
-        padding: "0 0 0 10%",
-        maxWidth: "58%",
-      }}>
-        <div style={{
-          opacity: loaded ? 1 : 0,
-          transform: loaded ? "translateY(0)" : "translateY(20px)",
-          transition: "opacity 1s ease 0.2s, transform 1s ease 0.2s",
-        }}>
-          <p style={{
-            fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem",
-            letterSpacing: "0.14em", textTransform: "uppercase",
-            color: "#a07855", marginBottom: "28px", display: "flex", alignItems: "center", gap: "10px",
-          }}>
-            <span style={{ display: "inline-block", width: "32px", height: "1px", background: "#a07855" }} />
-            Strukturerad öppenvård sedan 1996
-          </p>
+      <div style={{ position: "relative", zIndex: 2, padding: mob?"44px 24px 60px":tab?"60px 40px":"0 0 0 8%", maxWidth: mob?"100%":tab?"62%":"56%", width: "100%" }}>
+        <div style={{ opacity: on?1:0, transform: on?"none":"translateY(14px)", transition: "all .9s ease .2s" }}>
+          <Eyebrow t="Strukturerad öppenvård sedan 1996"/>
         </div>
-        <div style={{
-          opacity: loaded ? 1 : 0,
-          transform: loaded ? "translateY(0)" : "translateY(24px)",
-          transition: "opacity 1s ease 0.4s, transform 1s ease 0.4s",
-        }}>
-          <h1 style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: "clamp(3.2rem, 5.5vw, 5.5rem)",
-            lineHeight: 1.08, color: "#2e2820", fontWeight: 400,
-            letterSpacing: "-0.01em", marginBottom: "30px",
-          }}>
-            En plats att<br />
-            <em style={{ fontStyle: "italic", color: "#6b5a46" }}>hitta sig</em><br />
-            själv igen
+        <div style={{ opacity: on?1:0, transform: on?"none":"translateY(20px)", transition: "all .9s ease .4s" }}>
+          <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: mob?"3rem":tab?"3.8rem":"clamp(3.4rem,5vw,5.2rem)", lineHeight: 1.07, color: "#2e2820", fontWeight: 400, letterSpacing: "-.01em", marginBottom: "22px" }}>
+            En plats att<br/><em style={{ fontStyle: "italic", color: "#6b5a46" }}>hitta sig</em><br/>själv igen
           </h1>
         </div>
-        <div style={{
-          opacity: loaded ? 1 : 0,
-          transform: loaded ? "translateY(0)" : "translateY(20px)",
-          transition: "opacity 1s ease 0.6s, transform 1s ease 0.6s",
-        }}>
-          <p style={{
-            fontFamily: "'DM Sans', sans-serif", fontSize: "1.1rem",
-            lineHeight: 1.75, color: "#5c5048", maxWidth: "460px",
-            marginBottom: "48px", fontWeight: 300,
-          }}>
-            Strukturerad öppenvård i Västerås för kvinnor som är redo att ta steget mot ett bättre liv – på sina egna villkor.
-          </p>
-          <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-            <a href="#metod" style={{
-              background: "#3d3530", color: "#f5ede2",
-              fontFamily: "'DM Sans', sans-serif", fontSize: "0.82rem",
-              letterSpacing: "0.1em", textTransform: "uppercase",
-              padding: "16px 34px", textDecoration: "none", borderRadius: "2px",
-              transition: "background 0.4s, transform 0.2s",
-              display: "inline-block",
-            }}
-              onMouseEnter={e => { e.target.style.background = "#a07855"; e.target.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={e => { e.target.style.background = "#3d3530"; e.target.style.transform = "translateY(0)"; }}
-            >Läs om behandlingen</a>
-            <a href="#kontakt" style={{
-              border: "1px solid rgba(61,53,48,0.35)", color: "#3d3530",
-              fontFamily: "'DM Sans', sans-serif", fontSize: "0.82rem",
-              letterSpacing: "0.1em", textTransform: "uppercase",
-              padding: "16px 34px", textDecoration: "none", borderRadius: "2px",
-              transition: "border-color 0.4s, color 0.4s",
-              display: "inline-block",
-            }}
-              onMouseEnter={e => { e.target.style.borderColor = "#a07855"; e.target.style.color = "#a07855"; }}
-              onMouseLeave={e => { e.target.style.borderColor = "rgba(61,53,48,0.35)"; e.target.style.color = "#3d3530"; }}
-            >Kontakta oss</a>
+        <div style={{ opacity: on?1:0, transform: on?"none":"translateY(14px)", transition: "all .9s ease .6s" }}>
+          <Body s={{ maxWidth: "440px", marginBottom: "36px" }}>
+            Strukturerad öppenvård i Västerås för kvinnor från 18 år. Behandlingen pågår vardagar 8:30–15:00 — struktur och frihet i ett och samma program.
+          </Body>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+            <a href="#metod" style={{ background: "#3d3530", color: "#f5ede2", fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", letterSpacing: ".1em", textTransform: "uppercase", padding: mob?"13px 22px":"15px 30px", textDecoration: "none", borderRadius: "2px", transition: "background .35s" }}
+              onMouseEnter={e=>e.target.style.background="#a07855"} onMouseLeave={e=>e.target.style.background="#3d3530"}>Läs om behandlingen</a>
+            <a href="#kontakt" style={{ border: "1px solid rgba(61,53,48,.35)", color: "#3d3530", fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", letterSpacing: ".1em", textTransform: "uppercase", padding: mob?"13px 22px":"15px 30px", textDecoration: "none", borderRadius: "2px", transition: "all .35s" }}
+              onMouseEnter={e=>{e.target.style.borderColor="#a07855";e.target.style.color="#a07855"}} onMouseLeave={e=>{e.target.style.borderColor="rgba(61,53,48,.35)";e.target.style.color="#3d3530"}}>Kontakta oss</a>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div style={{
-        position: "absolute", bottom: "36px", left: "50%", transform: "translateX(-50%)",
-        display: "flex", flexDirection: "column", alignItems: "center", gap: "8px",
-        opacity: loaded ? 0.5 : 0, transition: "opacity 1s ease 1.2s",
-      }}>
-        <div style={{
-          width: "1px", height: "50px",
-          background: "linear-gradient(to bottom, transparent, #3d3530)",
-          animation: "scrollPulse 2s ease-in-out infinite",
-        }} />
+      {/* Scroll line */}
+      <div style={{ position: "absolute", bottom: "32px", left: "50%", transform: "translateX(-50%)", opacity: on?.45:0, transition: "opacity 1s ease 1.2s" }}>
+        <div style={{ width: "1px", height: "50px", background: "linear-gradient(to bottom,transparent,#3d3530)", animation: "spulse 2s ease-in-out infinite" }}/>
       </div>
-      <style>{`
-        @keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(0.7)} 50%{opacity:1;transform:scaleY(1)} }
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap');
-      `}</style>
+      <style>{`@keyframes spulse{0%,100%{opacity:.3;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1)}}`}</style>
     </section>
   );
 };
 
-const StatCard = ({ number, label, delay }) => {
-  const [ref, inView] = useInView();
+/* ══════════════════════════════════════════
+   OM OLIVIA
+══════════════════════════════════════════ */
+const OmSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const stats = [
+    { n: "1996", l: "Grundat" },
+    { n: "2004", l: "Som Olivia" },
+    { n: "16", l: "Platser" },
+    { n: "~1 år", l: "Behandlingstid" },
+  ];
   return (
-    <div ref={ref} style={{
-      opacity: inView ? 1 : 0,
-      transform: inView ? "translateY(0)" : "translateY(24px)",
-      transition: `opacity 0.8s ease ${delay}s, transform 0.8s ease ${delay}s`,
-      padding: "36px 32px",
-      background: "rgba(255,255,255,0.55)",
-      border: "1px solid rgba(180,155,120,0.2)",
-      borderRadius: "4px",
-      backdropFilter: "blur(8px)",
-      flex: 1, minWidth: "180px",
-    }}>
-      <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2.8rem", color: "#3d3530", fontWeight: 400, marginBottom: "6px" }}>
-        {number}
+    <section id="om" style={{ background: "#f8f3ec", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: compact?"44px":"80px", alignItems: "start" }}>
+          <div>
+            <Fade>
+              <Eyebrow t="Om Olivia"/>
+              <H2>Vi har funnits<br/><em>här sedan 1996</em></H2>
+            </Fade>
+            <Fade d={.12}>
+              <Body s={{ marginBottom: "18px" }}>
+                Olivia är en strukturerad öppenvårdsbehandling för kvinnor. Våra lokaler ligger på Östermälarstrand i Västerås med bra bussförbindelser. Verksamheten bedrivs vardagar 8:30–15:00 med obligatorisk närvaro.
+              </Body>
+              <Body s={{ marginBottom: "18px" }}>
+                Vi har ett HVB-tillstånd från IVO och tar emot upp till 16 kvinnor från 18 år och uppåt. Verksamheten är schemalagd och påminner om ett behandlingshem — med den skillnaden att du sover hemma.
+              </Body>
+              <Body s={{ marginBottom: "18px" }}>
+                Arbetet bedrivs utifrån ett eklektiskt synsätt med grund i kognitiva och psykodynamiska metoder. Behandlingen är traumainformerad och varje del av konceptet bygger på evidensbaserad praktik.
+              </Body>
+              <Body s={{ marginBottom: "18px" }}>
+                Behandlingstiden brukar vara runt ett år. Vistelsen är frivillig och utgår från att du själv vill göra din behandling här.
+              </Body>
+              <Body>
+                Drogfrihet råder på Olivia och vi kontrollerar detta via urin-, utandnings- och salivprover.
+              </Body>
+            </Fade>
+          </div>
+          <div>
+            <Fade d={.1}>
+              <div style={{ width: "100%", height: mob?"240px":"380px", borderRadius: "4px", overflow: "hidden", marginBottom: "24px", background: "linear-gradient(160deg,#b8a88a 0%,#9a8870 40%,#7a8f6e 100%)" }}>
+                <svg viewBox="0 0 400 380" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
+                  <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#e8ddd0"/><stop offset="100%" stopColor="#c4b49a"/></linearGradient></defs>
+                  <rect width="400" height="380" fill="url(#rg)"/>
+                  <rect x="270" y="35" width="110" height="145" fill="rgba(255,240,200,.5)"/>
+                  <rect x="0" y="285" width="400" height="95" fill="#b09a82"/>
+                  <rect x="55" y="200" width="110" height="85" rx="2" fill="#8a7060"/>
+                  <rect x="55" y="163" width="110" height="47" rx="2" fill="#9a8070"/>
+                  <rect x="55" y="280" width="14" height="28" fill="#7a6050"/>
+                  <rect x="150" y="280" width="14" height="28" fill="#7a6050"/>
+                  <rect x="305" y="240" width="22" height="45" fill="#8a7060"/>
+                  <ellipse cx="316" cy="215" rx="34" ry="44" fill="#6a8060"/>
+                  <ellipse cx="300" cy="225" rx="19" ry="30" fill="#7a9070"/>
+                  <rect width="400" height="380" fill="rgba(200,175,145,.08)"/>
+                  {/* Daylight rays */}
+                  <rect x="270" y="35" width="3" height="320" fill="rgba(255,240,180,.07)" transform="rotate(12 270 35)"/>
+                </svg>
+              </div>
+            </Fade>
+            <Fade d={.18}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "8px" }}>
+                {stats.map((s,i) => (
+                  <div key={i} style={{ padding: mob?"14px 10px":"20px 14px", background: "rgba(255,255,255,.65)", border: "1px solid rgba(180,155,120,.2)", borderRadius: "4px", textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: mob?"1.3rem":"1.8rem", color: "#3d3530", fontWeight: 400, marginBottom: "3px" }}>{s.n}</div>
+                    <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".62rem", color: "#7a6a5a", letterSpacing: ".05em", textTransform: "uppercase" }}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+            </Fade>
+          </div>
+        </div>
       </div>
-      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.82rem", color: "#7a6a5a", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-        {label}
-      </div>
-    </div>
+    </section>
   );
 };
 
-const AboutSection = () => (
-  <section id="om" style={{ background: "#f8f3ec", padding: "130px 0" }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "start" }}>
-        <div>
-          <FadeIn>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-              Om oss
-            </p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.4rem, 3.5vw, 3.6rem)", lineHeight: 1.12, color: "#2e2820", fontWeight: 400, marginBottom: "32px" }}>
-              Vi har funnits<br /><em>här sedan 1996</em>
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#5c5048", marginBottom: "24px", fontWeight: 300 }}>
-              Olivia är ett behandlingshem i öppenvårdsform för kvinnor från 18 år. Vi tar emot kvinnor som behöver stöd att hitta balans i livet – ofta i samband med överkonsumtion av alkohol, mediciner eller droger, och de utmaningar som finns bakom.
-            </p>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#5c5048", marginBottom: "24px", fontWeight: 300 }}>
-              Hos oss kombineras struktur med frihet. Behandlingen pågår vardagar 8:30–15:00 och liknar en heldygnsbehandling – men du sover hemma.
-            </p>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#5c5048", fontWeight: 300 }}>
-              Vår metod är eklektisk och grundar sig i kognitiva och psykodynamiska perspektiv, alltid med traumamedveten omsorg i centrum. Vi är belägna vid Östermälarstrand i Västerås, med tillstånd från IVO och 16 vårdplatser.
-            </p>
-          </FadeIn>
-        </div>
-        <div>
-          <FadeIn delay={0.15}>
-            <div style={{
-              width: "100%", height: "420px", borderRadius: "4px", overflow: "hidden",
-              background: "linear-gradient(160deg, #b8a88a 0%, #9a8870 40%, #7a8f6e 100%)",
-              position: "relative", marginBottom: "32px",
-            }}>
-              <svg viewBox="0 0 400 420" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <linearGradient id="roomGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#e8ddd0" />
-                    <stop offset="100%" stopColor="#c4b49a" />
-                  </linearGradient>
-                </defs>
-                <rect width="400" height="420" fill="url(#roomGrad)" />
-                {/* Window light */}
-                <rect x="280" y="40" width="100" height="160" fill="rgba(255,240,200,0.5)" />
-                <rect x="285" y="45" width="90" height="150" fill="rgba(255,245,210,0.6)" />
-                {/* Floor */}
-                <rect x="0" y="320" width="400" height="100" fill="#b09a82" />
-                {/* Simple chair */}
-                <rect x="60" y="240" width="100" height="80" rx="2" fill="#8a7060" />
-                <rect x="60" y="200" width="100" height="50" rx="2" fill="#9a8070" />
-                <rect x="60" y="315" width="15" height="30" fill="#7a6050" />
-                <rect x="145" y="315" width="15" height="30" fill="#7a6050" />
-                {/* Plant */}
-                <rect x="310" y="280" width="20" height="40" fill="#8a7060" />
-                <ellipse cx="320" cy="250" rx="35" ry="45" fill="#6a8060" />
-                <ellipse cx="305" cy="260" rx="20" ry="30" fill="#7a9070" />
-                <ellipse cx="338" cy="255" rx="18" ry="28" fill="#5a7050" />
-                {/* Light rays */}
-                <rect x="280" y="40" width="3" height="300" fill="rgba(255,240,180,0.08)" transform="rotate(15 280 40)" />
-                <rect x="300" y="40" width="2" height="300" fill="rgba(255,240,180,0.06)" transform="rotate(15 300 40)" />
-                <rect width="400" height="420" fill="rgba(200,175,145,0.12)" />
-              </svg>
-            </div>
-          </FadeIn>
-          <FadeIn delay={0.3}>
-            <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-              {[
-                { n: "Sedan 1996", l: "Beprövad erfarenhet" },
-                { n: "16 platser", l: "Litet & personligt" },
-                { n: "~1 år", l: "Genomsnittlig behandling" },
-              ].map((s, i) => (
-                <StatCard key={i} number={s.n} label={s.l} delay={0.1 * i} />
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
+/* ══════════════════════════════════════════
+   OLIVIAMETODEN
+══════════════════════════════════════════ */
 const MetodSection = () => {
-  const treatments = [
-    { title: "Individuella samtal", desc: "Personlig terapi anpassad till din historia och dina mål." },
-    { title: "Gruppterapi", desc: "Gemensam bearbetning i ett tryggt och stöttande sammanhang." },
-    { title: "Massage & rörelse", desc: "Kroppen som en del av läkningsprocessen – yoga och massage." },
-    { title: "NADA-akupunktur", desc: "Avslappning och stressreglering genom beprövad akupunkturmetod." },
-    { title: "Temagrupper", desc: "Strukturerade samtal kring relationer, känslor och återhämtning." },
-    { title: "Hästunderstödd terapi", desc: "Unik behandling med Gledi, vår islandshäst, som terapipartner." },
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const items = [
+    { n:"01", t:"Eklektisk grund", d:"Kognitiva och psykodynamiska metoder kombineras för att möta varje kvinnas unika behov och historia." },
+    { n:"02", t:"Traumainformerad", d:"Vi förstår strukturen i samband med trauma och anpassar behandlingen med traumamedveten omsorg i centrum." },
+    { n:"03", t:"Evidensbaserad", d:"Varje del i konceptet bygger på evidensbaserad praktik — det sammanlagda innehållet ger resultatet." },
+    { n:"04", t:"Helhetsyn", d:"Vi ser hela människan och arbetar på flera plan parallellt: kropp, känsla, relation och vardagsliv." },
+    { n:"05", t:"Frivillighet", d:"Vistelsen är frivillig och utgår från din vilja att förändra. Du kan avsluta din plats när du vill." },
+    { n:"06", t:"Lång erfarenhet", d:"Vi har arbetat med denna målgrupp sedan 1996 och kontinuerligt utvecklat vår metod utifrån erfarenhet och forskning." },
   ];
   return (
-    <section id="metod" style={{ background: "#2e2820", padding: "130px 0", position: "relative", overflow: "hidden" }}>
-      <div style={{
-        position: "absolute", top: "20%", right: "-5%",
-        width: "500px", height: "500px", borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(160,120,85,0.12) 0%, transparent 70%)",
-        pointerEvents: "none",
-      }} />
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-        <FadeIn>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "80px", flexWrap: "wrap", gap: "32px" }}>
-            <div>
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-                Oliviametoden
-              </p>
-              <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.4rem, 3.5vw, 3.6rem)", lineHeight: 1.12, color: "#f0e8dc", fontWeight: 400 }}>
-                Behandling som<br /><em>utgår från hela dig</em>
-              </h2>
-            </div>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1rem", lineHeight: 1.8, color: "#b0a090", maxWidth: "360px", fontWeight: 300 }}>
-              Vi arbetar eklektiskt – med kognitiva och psykodynamiska verktyg, traumabehandling, och kroppen som en del av läkningsprocessen.
-            </p>
-          </div>
-        </FadeIn>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "2px" }}>
-          {treatments.map((t, i) => (
-            <FadeIn key={i} delay={0.08 * i}>
-              <div
-                style={{
-                  padding: "44px 36px", background: "rgba(255,255,255,0.04)",
-                  borderTop: "1px solid rgba(255,255,255,0.08)",
-                  transition: "background 0.4s",
-                  cursor: "default",
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = "rgba(160,120,85,0.12)"}
-                onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.04)"}
-              >
-                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "#a07855", marginBottom: "16px" }}>
-                  0{i + 1}
-                </div>
-                <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.4rem", color: "#f0e8dc", fontWeight: 400, marginBottom: "14px" }}>
-                  {t.title}
-                </h3>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.92rem", lineHeight: 1.75, color: "#887870", fontWeight: 300 }}>
-                  {t.desc}
-                </p>
+    <section id="metod" style={{ background: "#2e2820", padding: compact?"80px 0":"130px 0", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: "15%", right: "-4%", width: "420px", height: "420px", borderRadius: "50%", background: "radial-gradient(circle,rgba(160,120,85,.1) 0%,transparent 70%)", pointerEvents: "none" }}/>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <Fade>
+          <Eyebrow t="Oliviametoden" dark/>
+          <H2 light>Behandling som<br/><em>utgår från hela dig</em></H2>
+          <Body light s={{ maxWidth: "500px", marginBottom: "56px" }}>
+            Vår metod möter varje kvinna där hon är. Eklektisk i sin form, traumamedveten i sitt hjärta — alltid med respekt för din historia och dina resurser.
+          </Body>
+        </Fade>
+        <div style={{ display: "grid", gridTemplateColumns: mob?"1fr":tab?"1fr 1fr":"repeat(3,1fr)", gap: "2px" }}>
+          {items.map((it,i) => (
+            <Fade key={i} d={.06*i}>
+              <div style={{ padding: compact?"28px 22px":"40px 32px", background: "rgba(255,255,255,.04)", borderTop: "1px solid rgba(255,255,255,.08)", transition: "background .4s", cursor:"default" }}
+                onMouseEnter={e=>e.currentTarget.style.background="rgba(160,120,85,.12)"}
+                onMouseLeave={e=>e.currentTarget.style.background="rgba(255,255,255,.04)"}>
+                <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".66rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "12px" }}>{it.n}</div>
+                <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.25rem", color: "#f0e8dc", fontWeight: 400, marginBottom: "10px" }}>{it.t}</h3>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".88rem", lineHeight: 1.75, color: "#887870", fontWeight: 300 }}>{it.d}</p>
               </div>
-            </FadeIn>
+            </Fade>
           ))}
         </div>
       </div>
@@ -445,536 +314,586 @@ const MetodSection = () => {
   );
 };
 
-const HorseSection = () => (
-  <section style={{
-    background: "linear-gradient(135deg, #e8ddd0 0%, #d4c8b5 50%, #c2b5a0 100%)",
-    padding: "130px 0", position: "relative", overflow: "hidden",
-  }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
-        <FadeIn>
-          <div style={{
-            width: "100%", height: "560px", borderRadius: "4px", overflow: "hidden",
-            background: "linear-gradient(180deg, #a09080 0%, #7a8a70 50%, #6a7a60 100%)",
-            position: "relative",
-          }}>
-            <svg viewBox="0 0 500 560" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#9ab0d0" />
-                  <stop offset="35%" stopColor="#b8c8a8" />
-                  <stop offset="100%" stopColor="#7a9065" />
-                </linearGradient>
-                <linearGradient id="horseGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#5a4535" />
-                  <stop offset="100%" stopColor="#3d2f22" />
-                </linearGradient>
-                <filter id="softBlur">
-                  <feGaussianBlur stdDeviation="2" />
-                </filter>
-              </defs>
-              <rect width="500" height="560" fill="url(#fieldGrad)" />
-              {/* Sky clouds */}
-              <ellipse cx="150" cy="80" rx="90" ry="30" fill="rgba(255,255,255,0.25)" filter="url(#softBlur)" />
-              <ellipse cx="380" cy="60" rx="70" ry="22" fill="rgba(255,255,255,0.2)" filter="url(#softBlur)" />
-              {/* Rolling meadow */}
-              <ellipse cx="250" cy="520" rx="350" ry="120" fill="#6a8a55" />
-              <ellipse cx="50" cy="480" rx="200" ry="80" fill="#5a7a45" />
-              {/* Distant trees */}
-              {[50, 120, 350, 420, 460].map((x, i) => (
-                <g key={i}>
-                  <rect x={x} y={300 + i * 5} width={5 + i} height={80 - i * 5} fill="#3a5530" opacity="0.7" />
-                  <ellipse cx={x + 3 + i / 2} cy={295 + i * 5} rx={18 + i * 2} ry={28 + i * 2} fill="#4a6840" opacity="0.75" />
-                </g>
-              ))}
-              {/* Fence */}
-              {[80, 130, 180, 230, 280].map((x, i) => (
-                <rect key={i} x={x} y={380} width={4} height={50} fill="#8a7060" />
-              ))}
-              <rect x="80" y="395" width="204" height="6" rx="2" fill="#8a7060" />
-              <rect x="80" y="418" width="204" height="5" rx="2" fill="#7a6050" />
-              {/* Horse – large, centered */}
-              <g transform="translate(180, 310)">
-                {/* Body */}
-                <ellipse cx="85" cy="80" rx="80" ry="42" fill="url(#horseGrad)" />
-                {/* Neck */}
-                <ellipse cx="145" cy="52" rx="28" ry="38" fill="#4a3828" transform="rotate(-15 145 52)" />
-                {/* Head */}
-                <ellipse cx="168" cy="28" rx="22" ry="16" fill="#3d2f22" transform="rotate(-10 168 28)" />
-                {/* Eye */}
-                <circle cx="176" cy="24" r="3" fill="#1a1210" />
-                <circle cx="177" cy="23" r="1" fill="rgba(255,255,255,0.3)" />
-                {/* Nostril */}
-                <ellipse cx="182" cy="30" rx="3" ry="2" fill="#2a1f18" />
-                {/* Mane */}
-                <path d="M 140 20 Q 130 10 120 18 Q 130 25 128 35 Q 118 30 116 40 Q 130 42 132 52" fill="#2a1f18" />
-                {/* Legs */}
-                <rect x="42" y="116" width="14" height="70" rx="6" fill="#3a2a1e" />
-                <rect x="65" y="118" width="13" height="68" rx="6" fill="#3a2a1e" />
-                <rect x="100" y="116" width="14" height="70" rx="6" fill="#3a2a1e" />
-                <rect x="122" y="114" width="13" height="68" rx="6" fill="#3a2a1e" />
-                {/* Hooves */}
-                <ellipse cx="49" cy="188" rx="8" ry="4" fill="#1a1210" />
-                <ellipse cx="72" cy="186" rx="7" ry="4" fill="#1a1210" />
-                <ellipse cx="107" cy="188" rx="8" ry="4" fill="#1a1210" />
-                <ellipse cx="128" cy="186" rx="7" ry="4" fill="#1a1210" />
-                {/* Tail */}
-                <path d="M 10 80 Q -15 70 -10 50 Q -5 65 5 75 Q -8 60 2 45" stroke="#2a1f18" strokeWidth="4" fill="none" strokeLinecap="round" />
-                <path d="M 8 85 Q -18 85 -15 100 Q -5 88 5 90" stroke="#2a1f18" strokeWidth="3" fill="none" strokeLinecap="round" />
-              </g>
-              {/* Grass texture */}
-              <rect width="500" height="560" fill="rgba(180,160,130,0.06)" />
-              {/* Warm light overlay */}
-              <radialGradient id="sunGlow" cx="80%" cy="20%" r="50%">
-                <stop offset="0%" stopColor="rgba(255,230,160,0.18)" />
-                <stop offset="100%" stopColor="transparent" />
-              </radialGradient>
-              <rect width="500" height="560" fill="url(#sunGlow)" />
-            </svg>
-          </div>
-        </FadeIn>
-        <div>
-          <FadeIn delay={0.1}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-              Hästunderstödd terapi
-            </p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.2rem, 3vw, 3.2rem)", lineHeight: 1.15, color: "#2e2820", fontWeight: 400, marginBottom: "30px" }}>
-              Gledi –<br /><em>vår islandshäst</em><br />och terapipartner
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#5c5048", marginBottom: "24px", fontWeight: 300 }}>
-              I mötet med hästen uppstår något unikt. Hästunderstödd terapi (HUT) är ett komplement till övrig behandling och riktar sig till dig som kan ha nytta av arbete med gränssättning, stressreglering, anknytning och traumabearbetning.
-            </p>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#5c5048", fontWeight: 300 }}>
-              Gledi, vår islandshäst född 2007, är en central del av denna del av behandlingen. Hästar kommunicerar ärligt och direkt – och ger oss möjligheten att möta oss själva på ett nytt sätt.
-            </p>
-          </FadeIn>
-          <FadeIn delay={0.3}>
-            <div style={{
-              marginTop: "44px", padding: "30px 36px",
-              borderLeft: "2px solid #a07855",
-              background: "rgba(160,120,85,0.07)",
-            }}>
-              <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.2rem", lineHeight: 1.6, color: "#3d3530", fontStyle: "italic", margin: 0 }}>
-                "Hästar kommunicerar utan att döma. Det skapar en trygghet som är svår att hitta någon annanstans."
-              </p>
-            </div>
-          </FadeIn>
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-const ScheduleSection = () => {
-  const [activeDay, setActiveDay] = useState(0);
-  const days = [
-    {
-      day: "Måndag", short: "Mån",
-      items: ["Frukost", "Morgonmöte", "Massage", "Samtalstider", "Lunch", "Promenad 2,5 km", "Avslutning"],
-      color: "#7a9065",
-    },
-    {
-      day: "Tisdag", short: "Tis",
-      items: ["Frukost", "Morgonmöte", "Temagrupp", "Samtalstider", "Lunch", "Avslappning / NADA", "Terapigrupp", "Avslutning"],
-      color: "#8a7a9a",
-    },
-    {
-      day: "Onsdag", short: "Ons",
-      items: ["Frukost", "Morgonmöte", "Temagrupp", "Samtalstider", "Lunch", "Yoga", "Avslutning"],
-      color: "#a07855",
-    },
-    {
-      day: "Torsdag", short: "Tor",
-      items: ["Frukost", "Morgonmöte", "Samtalstider", "Rörelse", "Lunch", "NADA", "Avslutning"],
-      color: "#7a8f8a",
-    },
-    {
-      day: "Fredag", short: "Fre",
-      items: ["Frukost", "Morgonmöte", "Samtalstider", "Städ / Massage / Kallbad", "Lunch", "Massage", "Fredagsaktivitet", "Avslutning"],
-      color: "#9a7065",
-    },
+/* ══════════════════════════════════════════
+   BEHANDLINGSINNEHÅLL
+══════════════════════════════════════════ */
+const BehandlingSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const content = [
+    { icon: "💆", t: "Massage", d: "Professionell massage som en del av behandlingen — kroppen bär minnen och behöver omsorg." },
+    { icon: "🧘", t: "Yoga", d: "Rörelse och andning för att återskapa kontakt med kroppen och stilla nervssystemet." },
+    { icon: "🥋", t: "Träning / Rörelse", d: "Fysisk aktivitet på Friskis & Svettis samt stavgång 2,5 km — kroppen stärks parallellt med sinnet." },
+    { icon: "🎯", t: "NADA-akupunktur & Su Jok", d: "Öronakupunktur enligt NADA-protokollet och Su Jok som stöd för avslappning, stressreglering och minskat sug." },
+    { icon: "🗣", t: "Temagrupper", d: "Strukturerade grupper kring relationer, känslor, gränser, återfall och livet i förändring." },
+    { icon: "🛋", t: "Enskilda samtal", d: "Individuella samtal anpassade till din historia, dina behov och dina mål." },
+    { icon: "🌿", t: "Terapigrupp", d: "Djupare gruppterapi för bearbetning av underliggande teman med legitimerad psykoterapeut." },
+    { icon: "🍽", t: "Matlagning i grupp", d: "Köksgrupper om tre och tre — mat är en del av att må bra och bygga vardag igen." },
+    { icon: "🔥", t: "Bastu & kallbad", d: "Bastu och kallbad under vintersäsongen som en del av återhämtning, närvaro och gemenskap." },
+    { icon: "👨‍👩‍👧", t: "Föräldragrupper", d: "Föräldragrupper erbjuds vid behov som stöd i relationer, vardag och föräldraskap." },
   ];
   return (
-    <section id="schema" style={{ background: "#f0ebe3", padding: "130px 0" }}>
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-        <FadeIn>
-          <div style={{ marginBottom: "64px" }}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-              Veckans struktur
+    <section id="behandling" style={{ background: "#f0ebe3", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <Fade>
+          <Eyebrow t="Behandlingsinnehåll"/>
+          <H2>Strukturerat innehåll —<br/><em>med mening i varje moment</em></H2>
+          <Body s={{ maxWidth: "560px", marginBottom: "56px" }}>
+            Alla är inskrivna på heltid och alla delar i schemat är lika viktiga. Innehållet är noggrant utvalt utifrån beprövad erfarenhet och empirisk grund för att ge goda förutsättningar för ett verkligt förändringsarbete.
+          </Body>
+        </Fade>
+        <div style={{ display: "grid", gridTemplateColumns: mob?"1fr":tab?"1fr 1fr":"repeat(3,1fr)", gap: "16px", marginBottom: "52px" }}>
+          {content.map((c,i) => (
+            <Fade key={i} d={.06*i}>
+              <div style={{ background: "white", padding: compact?"24px 20px":"32px 26px", borderRadius: "4px", border: "1px solid rgba(180,155,120,.15)", transition: "transform .4s,box-shadow .4s" }}
+                onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow="0 16px 44px rgba(61,53,48,.07)"}}
+                onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none"}}>
+                <div style={{ fontSize: "1.6rem", marginBottom: "14px" }}>{c.icon}</div>
+                <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.1rem", color: "#2e2820", fontWeight: 500, marginBottom: "8px" }}>{c.t}</h3>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".86rem", lineHeight: 1.75, color: "#7a6a5a", fontWeight: 300 }}>{c.d}</p>
+              </div>
+            </Fade>
+          ))}
+        </div>
+        <Fade d={.1}>
+          <div style={{ background: "rgba(160,120,85,.08)", border: "1px solid rgba(160,120,85,.18)", borderRadius: "4px", padding: compact?"24px":"36px 44px" }}>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".7rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "10px" }}>Utslussning</p>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".95rem", lineHeight: 1.85, color: "#5c5048", fontWeight: 300, margin: 0 }}>
+              Utslussningen anpassas efter individen. Vissa återgår till arbetsplatsen, andra börjar studera eller praktisera. Det kan vara bra att en tid växla mellan Olivia och det man går vidare till. Vi ser gärna att alla professionella kring en klient samarbetar — med täta uppföljningsträffar och kontakter med placerande handläggare.
             </p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.4rem, 3.5vw, 3.6rem)", lineHeight: 1.12, color: "#2e2820", fontWeight: 400 }}>
-              En dag med <em>mening och riktning</em>
-            </h2>
           </div>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <div style={{ display: "flex", gap: "0", marginBottom: "48px", borderBottom: "1px solid rgba(61,53,48,0.12)" }}>
-            {days.map((d, i) => (
-              <button key={i} onClick={() => setActiveDay(i)} style={{
-                fontFamily: "'DM Sans', sans-serif", fontSize: "0.82rem",
-                letterSpacing: "0.08em", textTransform: "uppercase",
-                padding: "14px 28px", background: "none", border: "none",
-                borderBottom: activeDay === i ? `2px solid ${d.color}` : "2px solid transparent",
-                color: activeDay === i ? d.color : "#8a7a6a",
-                cursor: "pointer", transition: "all 0.3s",
-                marginBottom: "-1px",
-              }}>
-                {d.short}
+        </Fade>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   HUT — HÄSTUNDERSTÖDD TERAPI
+══════════════════════════════════════════ */
+const HutSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  return (
+    <section id="hut" style={{ background: "linear-gradient(135deg,#e8ddd0 0%,#d4c8b5 50%,#c2b5a0 100%)", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: compact?"36px":"80px", alignItems: "center" }}>
+          {/* Illustration */}
+          <Fade s={{ order: compact?-1:0 }}>
+            <div style={{ width: "100%", height: mob?"260px":tab?"340px":"500px", borderRadius: "4px", overflow: "hidden", background: "linear-gradient(180deg,#a09080 0%,#7a8a70 50%,#6a7a60 100%)" }}>
+              <svg viewBox="0 0 500 560" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9ab0d0"/><stop offset="35%" stopColor="#b8c8a8"/><stop offset="100%" stopColor="#7a9065"/></linearGradient>
+                  <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#5a4535"/><stop offset="100%" stopColor="#3d2f22"/></linearGradient>
+                  <filter id="sblu"><feGaussianBlur stdDeviation="2"/></filter>
+                </defs>
+                <rect width="500" height="560" fill="url(#fg)"/>
+                <ellipse cx="150" cy="80" rx="90" ry="30" fill="rgba(255,255,255,.22)" filter="url(#sblu)"/>
+                <ellipse cx="380" cy="60" rx="70" ry="22" fill="rgba(255,255,255,.18)" filter="url(#sblu)"/>
+                <ellipse cx="250" cy="520" rx="350" ry="120" fill="#6a8a55"/>
+                {[50,120,350,420].map((x,i)=>(
+                  <g key={i}><rect x={x} y={300+i*4} width={5} height={80} fill="#3a5530" opacity=".7"/><ellipse cx={x+3} cy={295+i*4} rx={18+i*2} ry={28+i*2} fill="#4a6840" opacity=".75"/></g>
+                ))}
+                {[80,130,180,230].map((x,i)=><rect key={i} x={x} y={375} width={4} height={48} fill="#8a7060"/>)}
+                <rect x="80" y="390" width="154" height="5" rx="2" fill="#8a7060"/>
+                <rect x="80" y="411" width="154" height="4" rx="2" fill="#7a6050"/>
+                {/* Detailed grazing horse */}
+                <g transform="translate(175,308)">
+                  <ellipse cx="88" cy="82" rx="82" ry="44" fill="url(#hg)"/>
+                  <ellipse cx="150" cy="54" rx="30" ry="40" fill="#4a3828" transform="rotate(-18 150 54)"/>
+                  <ellipse cx="172" cy="28" rx="23" ry="17" fill="#3d2f22" transform="rotate(-14 172 28)"/>
+                  <circle cx="180" cy="24" r="3.5" fill="#1a1210"/>
+                  <circle cx="181" cy="23" r="1.2" fill="rgba(255,255,255,.3)"/>
+                  <ellipse cx="186" cy="31" rx="3" ry="2" fill="#2a1f18"/>
+                  {/* Mane */}
+                  <path d="M145 22 Q135 12 122 20 Q134 27 130 37 Q118 32 115 42" fill="#2a1f18"/>
+                  <rect x="42" y="118" width="14" height="72" rx="6" fill="#3a2a1e"/>
+                  <rect x="66" y="120" width="13" height="70" rx="6" fill="#3a2a1e"/>
+                  <rect x="104" y="118" width="14" height="72" rx="6" fill="#3a2a1e"/>
+                  <rect x="126" y="116" width="13" height="70" rx="6" fill="#3a2a1e"/>
+                  <ellipse cx="49" cy="192" rx="8" ry="4" fill="#1a1210"/>
+                  <ellipse cx="73" cy="192" rx="7" ry="4" fill="#1a1210"/>
+                  <ellipse cx="111" cy="192" rx="8" ry="4" fill="#1a1210"/>
+                  <ellipse cx="132" cy="192" rx="7" ry="4" fill="#1a1210"/>
+                  <path d="M8 82 Q-16 72 -12 52 Q-6 66 4 77 Q-10 62 0 46" stroke="#2a1f18" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                </g>
+                {/* Person silhouette */}
+                <g transform="translate(310,360)" fill="#3d3530" opacity=".7">
+                  <circle cx="20" cy="0" r="10"/>
+                  <rect x="14" y="12" width="12" height="36" rx="3"/>
+                  <rect x="8" y="14" width="10" height="28" rx="3" transform="rotate(-10 8 14)"/>
+                  <rect x="22" y="14" width="10" height="28" rx="3" transform="rotate(10 32 14)"/>
+                  <rect x="14" y="46" width="10" height="34" rx="3" transform="rotate(-5 14 46)"/>
+                  <rect x="24" y="46" width="10" height="34" rx="3" transform="rotate(5 24 46)"/>
+                </g>
+                <rect width="500" height="560" fill="rgba(255,230,180,.05)"/>
+              </svg>
+            </div>
+          </Fade>
+
+          <div>
+            <Fade d={.1}>
+              <Eyebrow t="Hästunderstödd terapi — HUT"/>
+              <H2>Gledi –<br/><em>vår islandshäst</em><br/>och terapipartner</H2>
+            </Fade>
+            <Fade d={.18}>
+              <Body s={{ marginBottom: "16px" }}>
+                I mötet med hästen uppstår något unikt. Hästunderstödd terapi (HUT) är inte ridterapi — det är en terapiform där terapeuten använder sin grundprofession med hästen som medarbetare.
+              </Body>
+              <Body s={{ marginBottom: "16px" }}>
+                Terapeuten arbetar inom en tydlig triangel: häst, terapeut och klient. Målen är konceptualiserade av terapeuten och välkända för klienten, utifrån den behandlingsplanering som finns på Olivia.
+              </Body>
+              <Body s={{ marginBottom: "24px" }}>
+                Problemområden kan vara gränser, stressreducering, anknytning, affektreglering, relationer, självkännedom, självkänsla och återfallsprevention.
+              </Body>
+            </Fade>
+            <Fade d={.26}>
+              <div style={{ marginBottom: "28px", padding: "22px 26px", borderLeft: "2px solid #a07855", background: "rgba(160,120,85,.07)" }}>
+                <p style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.05rem", lineHeight: 1.65, color: "#3d3530", fontStyle: "italic", margin: 0 }}>
+                  "En häst dömer aldrig. Den vet inget om din historia — den finns där för dig just då."
+                </p>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                {[
+                  ["8×", "Större sannolikhet att fullfölja behandling med HUT (Kern-Godal, 2016)"],
+                  ["6×", "Snabbare relationsskapande mellan behandlare och klient med häst (norsk forskning)"],
+                ].map(([n,d],i)=>(
+                  <div key={i} style={{ padding: "18px 16px", background: "rgba(160,120,85,.1)", borderRadius: "4px" }}>
+                    <div style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "2rem", color: "#3d3530", fontWeight: 400, marginBottom: "6px" }}>{n}</div>
+                    <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", lineHeight: 1.65, color: "#5c5048", fontWeight: 300, margin: 0 }}>{d}</p>
+                  </div>
+                ))}
+              </div>
+            </Fade>
+          </div>
+        </div>
+
+        {/* Gledi info */}
+        <Fade d={.1}>
+          <div style={{ marginTop: "64px", display: "grid", gridTemplateColumns: compact?"1fr":"2fr 1fr", gap: "32px", alignItems: "center" }}>
+            <div style={{ padding: "32px 36px", background: "rgba(255,255,255,.55)", borderRadius: "4px", border: "1px solid rgba(180,155,120,.2)" }}>
+              <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".7rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "10px" }}>Om HUT i Sverige & världen</p>
+              <Body>
+                I USA, Israel, Norge och Finland används hästunderstödd terapi flitigt, bl.a. i behandling av missbrukare och människor med PTSD, trauma, psykiskt illamående, stress och utmattningssyndrom. HUT växer som terapiform även i Sverige. Olivia är aktiva i Organisationen Hästunderstödda Insatser i Sverige (OHI).
+              </Body>
+            </div>
+            <div style={{ padding: "32px 28px", background: "rgba(61,53,48,.08)", borderRadius: "4px", textAlign: compact?"left":"center" }}>
+              <div style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.4rem", color: "#3d3530", fontWeight: 400, marginBottom: "8px", fontStyle: "italic" }}>Gledi fra Minni Völlum</div>
+              <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", lineHeight: 1.7, color: "#5c5048", fontWeight: 300, margin: 0 }}>Islandshäst, född 2007. Vår terapipartner och en älskad del av Olivias vardag.</p>
+            </div>
+          </div>
+        </Fade>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   SCHEMA
+══════════════════════════════════════════ */
+const SchemaSection = () => {
+  const [day, setDay] = useState(0);
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const days = [
+    { d:"Måndag", s:"Mån", c:"#7a9065", items:[
+      {t:"08:30",a:"Frukost"},{t:"09:00",a:"Morgonmöte"},{t:"09:30",a:"Massage"},{t:"11:00",a:"Samtalstider"},{t:"12:00",a:"Lunch"},{t:"13:00",a:"Massage"},{t:"13:45",a:"Stavgång 2,5 km"},{t:"14:30",a:"Avslutning"},
+    ]},
+    { d:"Tisdag", s:"Tis", c:"#8a7a9a", items:[
+      {t:"08:30",a:"Frukost"},{t:"09:00",a:"Morgonmöte"},{t:"10:00",a:"Temagrupp"},{t:"11:00",a:"Samtalstider"},{t:"12:00",a:"Lunch"},{t:"13:00",a:"Avslappning / NADA"},{t:"13:45",a:"Terapigrupp"},{t:"14:30",a:"Avslutning"},
+    ]},
+    { d:"Onsdag", s:"Ons", c:"#a07855", items:[
+      {t:"08:30",a:"Frukost"},{t:"09:00",a:"Morgonmöte"},{t:"10:00",a:"Temagrupp"},{t:"11:00",a:"Samtalstider"},{t:"12:00",a:"Lunch"},{t:"13:30",a:"Yoga"},{t:"14:30",a:"Avslutning"},
+    ]},
+    { d:"Torsdag", s:"Tor", c:"#7a8f8a", items:[
+      {t:"08:30",a:"Frukost"},{t:"09:00",a:"Morgonmöte"},{t:"10:00",a:"Samtalstider"},{t:"11:00",a:"Träning / Rörelse"},{t:"13:00",a:"Lunch"},{t:"14:00",a:"NADA-akupunktur"},{t:"15:00",a:"Avslutning"},
+    ]},
+    { d:"Fredag", s:"Fre", c:"#9a7065", items:[
+      {t:"08:30",a:"Frukost"},{t:"09:00",a:"Morgonmöte"},{t:"09:30",a:"Samtalstider"},{t:"10:30",a:"Städning / Massage / Kallbad"},{t:"12:00",a:"Lunch"},{t:"13:00",a:"Massage"},{t:"13:40",a:"Fredagsmys / Avslutning"},{t:"14:30",a:"Slut för dagen"},
+    ]},
+  ];
+  return (
+    <section id="schema" style={{ background: "#f8f3ec", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <Fade>
+          <Eyebrow t="Veckans struktur"/>
+          <H2>En dag med <em>mening och riktning</em></H2>
+          <Body s={{ maxWidth: "500px", marginBottom: "48px" }}>
+            Verksamheten pågår vardagar 8:30–15:00 med obligatorisk närvaro. Strukturen liknar ett behandlingshem — men du sover hemma.
+          </Body>
+        </Fade>
+        <Fade d={.1}>
+          <div style={{ display: "flex", borderBottom: "1px solid rgba(61,53,48,.12)", marginBottom: "36px", overflowX: "auto", WebkitOverflowScrolling: "touch", scrollbarWidth: "none" }}>
+            {days.map((d,i)=>(
+              <button key={i} onClick={()=>setDay(i)} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", letterSpacing: ".08em", textTransform: "uppercase", padding: mob?"11px 15px":"13px 26px", background: "none", border: "none", borderBottom: day===i?`2px solid ${d.c}`:"2px solid transparent", color: day===i?d.c:"#8a7a6a", cursor: "pointer", transition: "all .3s", marginBottom: "-1px", whiteSpace: "nowrap", flexShrink: 0 }}>
+                {mob?d.s:d.d}
               </button>
+            ))}
+          </div>
+          <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.7rem", color: "#2e2820", fontWeight: 400, marginBottom: "28px" }}>{days[day].d}</h3>
+          <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: "0 40px" }}>
+            {days[day].items.map((it,i)=>(
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: "18px", padding: "14px 0", borderBottom: "1px solid rgba(61,53,48,.07)" }}>
+                <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".72rem", color: days[day].c, letterSpacing: ".06em", minWidth: "42px", fontWeight: 400 }}>{it.t}</span>
+                <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: days[day].c, flexShrink: 0, opacity: .7 }}/>
+                <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".95rem", color: "#4a3d33", fontWeight: 300 }}>{it.a}</span>
+              </div>
+            ))}
+          </div>
+        </Fade>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   KOSTNADER
+══════════════════════════════════════════ */
+const KostnaderSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  return (
+    <section id="kostnader" style={{ background: "#3d3530", padding: compact?"72px 0":"100px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: compact?"40px":"80px", alignItems: "start" }}>
+          <div>
+            <Fade>
+              <Eyebrow t="Kostnader" dark/>
+              <H2 light>Finansiering<br/><em>via kommunen</em></H2>
+              <Body light s={{ marginBottom: "28px" }}>
+                Oftast är placeringen på Olivia ett bistånd från socialtjänsten — en s.k. SoL-placering. Kommunen bekostar då platsen. Arbetsgivare kan också stå för kostnaden för en anställd.
+              </Body>
+              <Body light s={{ marginBottom: "8px" }}>
+                Vi har ibland placeringar utifrån §27 LVM samt kriminalvårdens olika påföljder.
+              </Body>
+              <Body light>
+                Kostnaden för behandlingen faktureras under innestående månad.
+              </Body>
+            </Fade>
+          </div>
+          <div>
+            <Fade d={.12}>
+              <div style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.1)", borderRadius: "4px", padding: compact?"24px 22px":"36px 32px", marginBottom: "20px" }}>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".68rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "18px" }}>Ingår i kostnaden</p>
+                {["Behandlingsprogrammet i sin helhet","Frukost och lunch varje dag","Urinprover, utandningsprover och salivprover","Träningskort (Friskis & Svettis)","Alla aktiviteter och utflykter"].map((it,i)=>(
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderBottom: i<4?"1px solid rgba(255,255,255,.06)":"none" }}>
+                    <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#a07855", flexShrink: 0 }}/>
+                    <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".9rem", color: "#c0b0a0", fontWeight: 300 }}>{it}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ background: "rgba(160,120,85,.15)", borderRadius: "4px", padding: compact?"18px 22px":"22px 28px" }}>
+                <p style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.1rem", color: "#f0e8dc", fontStyle: "italic", margin: 0 }}>
+                  Placeringen inleds alltid med en 14 dagars prövotid.
+                </p>
+              </div>
+            </Fade>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   TEAMET
+══════════════════════════════════════════ */
+const TeamSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const team = [
+    {
+      n: "Annika Allared", r: "Föreståndare / Verksamhetschef", c: "#8a7a6a", ini: "AA",
+      creds: ["Missbrukarvårdsprogrammet 120p, fil.kand sociologi, Mälardalens Högskola","Steg 1-terapeut med kognitiv och psykodynamisk inriktning","OHI-certifierad inom hästunderstödda terapier","Certifierad inom EMDR (steg 1 klar, steg 2 pågående)","Certifierad inom stress och trauma-modellen","Genomgått HUT-utbildning på Strömsholm","Arbetat med missbrukare sedan 1996, på Olivia sedan 2001"],
+    },
+    {
+      n: "Agneta Semb", r: "Biträdande föreståndare", c: "#7a8f8a", ini: "AS",
+      creds: ["Socionom, Umeå Universitet","Legitimerad psykoterapeut","Utbildad inom EMDR och affektfokuserad terapi","Arbetat med missbrukare sedan 1985, på Olivia sedan 2004","Pensionär som deltar i verksamhetsutveckling och leder gruppterapi"],
+    },
+    {
+      n: "Marita Jansson", r: "Behandlare / Köksansvar", c: "#9a8070", ini: "MJ",
+      creds: ["Fritidspedagog, Örebro Universitet","Steg 1-terapeut, kognitiv inriktning","Miljöterapeut","Utbildad inom öronakupunktur (NADA) och prolonged exposure","SARA- och Patriarkkompetens","Certifierad inom stress och trauma-modellen","På Olivia sedan 2006"],
+    },
+    {
+      n: "Malin Kättström", r: "Behandlare", c: "#7a9065", ini: "MK",
+      creds: ["Leg. sjuksköterska, Röda Korsets högskola","Spec.utb. distriktssköterska","Steg 1-terapeut, affektfokuserad psykodynamisk psykoterapi & KBT (SAPU)","OHI-certifierad inom hästunderstödda terapier","Genomgått HUT-utbildning på Strömsholm","Certifierad inom stress och trauma-modellen","På Olivia sedan 2017 (vikariat från 2006)"],
+    },
+    {
+      n: "Sofia Jynnesjö", r: "Behandlare", c: "#a07855", ini: "SJ",
+      creds: ["Beteendevetare, 180 hp","Integrativ psykoterapiutbildning, steg 1","Utbildad inom ART","Utbildad inom MI","Existentiella samtal och vägledning","På Olivia sedan 2023"],
+    },
+  ];
+  const [expanded, setExpanded] = useState(null);
+  return (
+    <section id="team" style={{ background: "#f8f3ec", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <Fade>
+          <Eyebrow t="Vi som jobbar på Olivia"/>
+          <H2>Erfarna människor –<br/><em>med hjärtat på rätt ställe</em></H2>
+          <Body s={{ maxWidth: "520px", marginBottom: "52px" }}>
+            Vår personal har lång erfarenhet av arbete med missbruk och psykisk ohälsa. Alla är engagerade i sin kompetensutveckling och handleds regelbundet.
+          </Body>
+        </Fade>
+        <div style={{ display: "grid", gridTemplateColumns: mob?"1fr":tab?"1fr 1fr":"repeat(3,1fr)", gap: "16px", marginBottom: "24px" }}>
+          {team.map((m,i)=>(
+            <Fade key={i} d={.07*i}>
+              <div style={{ background: "white", borderRadius: "4px", border: "1px solid rgba(180,155,120,.15)", overflow: "hidden", transition: "transform .4s,box-shadow .4s" }}
+                onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 14px 40px rgba(61,53,48,.08)"}}
+                onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none"}}>
+                <div style={{ height: "4px", background: m.c }}/>
+                <div style={{ padding: compact?"22px 20px":"30px 26px" }}>
+                  <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: m.c, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "16px" }}>
+                    <span style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: ".95rem", color: "rgba(255,255,255,.92)", fontStyle: "italic" }}>{m.ini}</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.1rem", color: "#2e2820", fontWeight: 500, marginBottom: "4px" }}>{m.n}</h3>
+                  <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".68rem", letterSpacing: ".08em", textTransform: "uppercase", color: m.c, marginBottom: "14px" }}>{m.r}</p>
+                  <div style={{ overflow: "hidden", maxHeight: expanded===i?"600px":"0px", transition: "max-height .5s ease" }}>
+                    {m.creds.map((c,j)=>(
+                      <div key={j} style={{ display: "flex", gap: "10px", marginBottom: "8px" }}>
+                        <span style={{ color: "#a07855", flexShrink: 0, marginTop: "2px" }}>·</span>
+                        <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", lineHeight: 1.7, color: "#7a6a5a", fontWeight: 300 }}>{c}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={()=>setExpanded(expanded===i?null:i)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", fontSize: ".72rem", letterSpacing: ".08em", textTransform: "uppercase", color: m.c, padding: "8px 0 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    {expanded===i?"Dölj":"Visa utbildningar"}
+                    <span style={{ display: "inline-block", transform: expanded===i?"rotate(180deg)":"none", transition: "transform .3s" }}>↓</span>
+                  </button>
+                </div>
+              </div>
+            </Fade>
+          ))}
+          {/* Terapihundar */}
+          <Fade d={.35}>
+            <div style={{ background: "linear-gradient(135deg,#e8ddd0,#d4c8b5)", borderRadius: "4px", overflow: "hidden" }}>
+              <div style={{ height: "4px", background: "#c8a878" }}/>
+              <div style={{ padding: compact?"22px 20px":"30px 26px" }}>
+                <div style={{ fontSize: "2rem", marginBottom: "12px" }}>🐕🐕</div>
+                <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.1rem", color: "#2e2820", fontWeight: 500, marginBottom: "4px" }}>Ylva & Polly</h3>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".68rem", letterSpacing: ".08em", textTransform: "uppercase", color: "#a07855", marginBottom: "12px" }}>Bedlingtonterriers · Terapihundar (2021)</p>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".86rem", lineHeight: 1.75, color: "#5c5048", fontWeight: 300 }}>Ylva och Polly är en älskad del av Olivias vardag och bidrar dagligen med närvaro, värme och lugn.</p>
+              </div>
+            </div>
+          </Fade>
+        </div>
+
+        {/* Handledning */}
+        <Fade d={.15}>
+          <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: "16px", marginTop: "8px" }}>
+            {[
+              { t: "Handledning — psykoterapi", n: "Ann-Sofie Andersson", q: "Socionom, leg. psykoterapeut med handledarutbildning", d: "Handledning 1½ timme varannan vecka" },
+              { t: "Handledning — HUT", n: "Christine Wadefjord", q: "Leg. psykolog, leg. psykoterapeut, certifierad HUT, handledarutbildad", d: "Handledning för hästunderstödda insatser" },
+            ].map((h,i)=>(
+              <div key={i} style={{ background: "rgba(160,120,85,.07)", border: "1px solid rgba(160,120,85,.15)", borderRadius: "4px", padding: compact?"22px":"28px 32px" }}>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".66rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "10px" }}>{h.t}</p>
+                <h4 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.1rem", color: "#2e2820", fontWeight: 500, marginBottom: "4px" }}>{h.n}</h4>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#7a6a5a", fontWeight: 300, marginBottom: "8px" }}>{h.q}</p>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#a07855", fontWeight: 400 }}>{h.d}</p>
+              </div>
+            ))}
+          </div>
+        </Fade>
+
+        {/* Revision & förbund */}
+        <Fade d={.2}>
+          <div style={{ marginTop: "16px", padding: compact?"18px 22px":"22px 32px", background: "rgba(255,255,255,.7)", border: "1px solid rgba(180,155,120,.15)", borderRadius: "4px" }}>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", lineHeight: 1.8, color: "#7a6a5a", fontWeight: 300, margin: 0 }}>
+              Vi har valt att ha en <strong style={{ fontWeight: 400, color: "#5c5048" }}>årlig revision</strong> av bokföringen, skött av auktoriserad revisor Jonas Pettersson, Crowe Howarth. Vi är medlemmar i <strong style={{ fontWeight: 400, color: "#5c5048" }}>Svenska Vård</strong> och <strong style={{ fontWeight: 400, color: "#5c5048" }}>Företagarförbundet</strong>.
+            </p>
+          </div>
+        </Fade>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   MÅLGRUPP BANNER
+══════════════════════════════════════════ */
+const MalgruppSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  const areas = ["Alkoholöverkonsumtion","Medicin- eller drogberoende","Psykisk ohälsa","Trauma & PTSD","Neuropsykiatriska diagnoser","Kriminalitet","Självskadebeteende","Smärtproblematik","Våld i nära relation","Relationsproblem","Medberoende","Sociala problem"];
+  return (
+    <section style={{ background: "#2e2820", padding: compact?"72px 0":"100px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <Fade>
+          <Eyebrow t="Vem vi möter" dark/>
+          <H2 light>Bakgrunden är unik<br/><em>för varje kvinna</em></H2>
+          <Body light s={{ maxWidth: "580px", marginBottom: "44px" }}>
+            Det gemensamma för de kvinnor vi möter är att de har svårt att få livet att fungera. Orsakerna är lika många som det finns kvinnor — men ofta handlar det om överkonsumtion av alkohol, mediciner eller droger, med en historia bakom.
+          </Body>
+        </Fade>
+        <Fade d={.1}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "40px" }}>
+            {areas.map((a,i)=>(
+              <span key={i} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", color: "#c0b0a0", padding: "8px 16px", border: "1px solid rgba(255,255,255,.12)", borderRadius: "2px", letterSpacing: ".04em", fontWeight: 300 }}>{a}</span>
+            ))}
+          </div>
+          <div style={{ padding: "28px 32px", borderLeft: "2px solid #a07855", background: "rgba(160,120,85,.1)" }}>
+            <Body light>
+              "Alla har hittat sitt sätt att hantera sitt liv — oftast inte så konstruktivt. Här försöker vi se helheten och arbeta på flera plan parallellt."
+            </Body>
+          </div>
+        </Fade>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   KONTAKT
+══════════════════════════════════════════ */
+const KontaktSection = () => {
+  const { mob, tab } = useBP();
+  const compact = mob || tab;
+  const px = mob?"24px":tab?"40px":"60px";
+  return (
+    <section id="kontakt" style={{ background: "linear-gradient(135deg,#2e2820 0%,#3d3530 60%,#4a403a 100%)", padding: compact?"80px 0":"130px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: compact?"1fr":"1fr 1fr", gap: compact?"44px":"80px", alignItems: "start" }}>
+          <div>
+            <Fade>
+              <Eyebrow t="Kontakt" dark/>
+              <H2 light>Välkommen att<br/><em>höra av dig</em></H2>
+              <Body light s={{ marginBottom: "40px" }}>
+                Har du frågor om behandlingen, vill göra en placeringsförfrågan eller är du en kvinna som vill veta mer? Kontakta oss gärna — vi svarar vardagar 8:30–15:00.
+              </Body>
+              {[
+                { l:"Adress", v:"Regattagatan 35, 723 48 Västerås" },
+                { l:"Telefon", v:"+46 21 80 44 36" },
+                { l:"E-post", v:"oliviaab@telia.com" },
+                { l:"Öppettider", v:"Måndag–Fredag, 8:30–15:00" },
+              ].map((it,i)=>(
+                <div key={i} style={{ marginBottom: "20px" }}>
+                  <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".66rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "4px" }}>{it.l}</div>
+                  <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".95rem", color: "#c8b8a8", fontWeight: 300 }}>{it.v}</div>
+                </div>
+              ))}
+              <div style={{ marginTop: "32px", padding: "20px 24px", background: "rgba(255,255,255,.05)", borderRadius: "4px", border: "1px solid rgba(255,255,255,.08)" }}>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", lineHeight: 1.75, color: "#b0a090", fontWeight: 300, margin: 0 }}>
+                  Är du intresserad av att komma till oss? Ta kontakt med socialtjänsten! Vi tar emot kvinnor från hela landet — det är fullt möjligt att pendla hit från kranskommunerna.
+                </p>
+              </div>
+            </Fade>
+          </div>
+          <Fade d={.12}>
+            <div style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.1)", borderRadius: "4px", padding: compact?"26px 22px":"44px 38px" }}>
+              <h3 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.4rem", color: "#f0e8dc", fontWeight: 400, marginBottom: "26px" }}>Skicka en förfrågan</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                {[{ l:"Namn", p:"Ditt namn", t:"text" },{ l:"E-post", p:"din@epost.se", t:"email" },{ l:"Telefon", p:"+46 70-000 00 00", t:"tel" },{ l:"Organisation / Kommun", p:"Socialtjänsten, Västerås stad...", t:"text" }].map((f,i)=>(
+                  <div key={i}>
+                    <label style={{ display: "block", fontFamily: "'DM Sans',sans-serif", fontSize: ".66rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "7px" }}>{f.l}</label>
+                    <input type={f.t} placeholder={f.p} style={{ width: "100%", padding: "12px 14px", background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.12)", borderRadius: "2px", color: "#d0c0b0", fontFamily: "'DM Sans',sans-serif", fontSize: ".92rem", outline: "none", boxSizing: "border-box", transition: "border-color .3s" }}
+                      onFocus={e=>e.target.style.borderColor="rgba(160,120,85,.6)"}
+                      onBlur={e=>e.target.style.borderColor="rgba(255,255,255,.12)"}
+                    />
+                  </div>
+                ))}
+                <div>
+                  <label style={{ display: "block", fontFamily: "'DM Sans',sans-serif", fontSize: ".66rem", letterSpacing: ".12em", textTransform: "uppercase", color: "#a07855", marginBottom: "7px" }}>Meddelande</label>
+                  <textarea placeholder="Berätta kort om er förfrågan eller era frågor..." rows={4} style={{ width: "100%", padding: "12px 14px", background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.12)", borderRadius: "2px", color: "#d0c0b0", fontFamily: "'DM Sans',sans-serif", fontSize: ".92rem", outline: "none", resize: "vertical", boxSizing: "border-box", transition: "border-color .3s" }}
+                    onFocus={e=>e.target.style.borderColor="rgba(160,120,85,.6)"}
+                    onBlur={e=>e.target.style.borderColor="rgba(255,255,255,.12)"}
+                  />
+                </div>
+                <button style={{ background: "#a07855", color: "#f5ede2", fontFamily: "'DM Sans',sans-serif", fontSize: ".78rem", letterSpacing: ".1em", textTransform: "uppercase", padding: "14px 28px", border: "none", borderRadius: "2px", cursor: "pointer", transition: "background .3s", marginTop: "4px", width: mob?"100%":"auto" }}
+                  onMouseEnter={e=>e.target.style.background="#8a6845"}
+                  onMouseLeave={e=>e.target.style.background="#a07855"}>
+                  Skicka förfrågan
+                </button>
+              </div>
+            </div>
+          </Fade>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+const Footer = () => {
+  const { mob } = useBP();
+  const px = mob?"24px":"48px";
+  return (
+    <footer style={{ background: "#1a1612", padding: mob?"44px 0 28px":"56px 0 36px" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: `0 ${px}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: mob?"1fr":"1.5fr 1fr 1fr 1fr", gap: mob?"28px":"40px", marginBottom: "44px" }}>
+          <div>
+            <div style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.5rem", color: "#f0e8dc", fontStyle: "italic", marginBottom: "12px" }}>Olivia</div>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#6a5a4a", lineHeight: 1.75, fontWeight: 300, marginBottom: "16px" }}>
+              Strukturerad Öppenvård för Kvinnor AB<br/>Regattagatan 35, 723 48 Västerås
+            </p>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              {["IVO-tillstånd","Svenska Vård","Företagarförbundet"].map((b,i)=>(
+                <span key={i} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".62rem", color: "#a07855", padding: "4px 10px", border: "1px solid rgba(160,120,85,.35)", borderRadius: "2px", letterSpacing: ".06em", textTransform: "uppercase" }}>{b}</span>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".64rem", letterSpacing: ".1em", textTransform: "uppercase", color: "#a07855", marginBottom: "14px" }}>Kontakt</p>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#6a5a4a", lineHeight: 2, fontWeight: 300 }}>021-80 44 36<br/>oliviaab@telia.com<br/>Mån–Fre 8:30–15:00</p>
+          </div>
+          <div>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".64rem", letterSpacing: ".1em", textTransform: "uppercase", color: "#a07855", marginBottom: "14px" }}>Navigation</p>
+            {[["Om Olivia","#om"],["Metoden","#metod"],["Behandling","#behandling"],["HUT","#hut"],["Schema","#schema"]].map(([l,h])=>(
+              <a key={h} href={h} style={{ display: "block", fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#6a5a4a", textDecoration: "none", lineHeight: 2.1, fontWeight: 300, transition: "color .3s" }}
+                onMouseEnter={e=>e.target.style.color="#a07855"} onMouseLeave={e=>e.target.style.color="#6a5a4a"}>{l}</a>
             ))}
           </div>
           <div>
-            <div style={{ marginBottom: "20px" }}>
-              <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2rem", color: "#2e2820", fontWeight: 400, marginBottom: "32px" }}>
-                {days[activeDay].day}
-              </h3>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-              {days[activeDay].items.map((item, i) => (
-                <div key={i} style={{
-                  display: "flex", alignItems: "center", gap: "24px",
-                  padding: "18px 0",
-                  borderBottom: i < days[activeDay].items.length - 1 ? "1px solid rgba(61,53,48,0.08)" : "none",
-                }}>
-                  <div style={{
-                    width: "28px", height: "28px", borderRadius: "50%",
-                    background: days[activeDay].color, display: "flex",
-                    alignItems: "center", justifyContent: "center", flexShrink: 0,
-                    opacity: 0.8,
-                  }}>
-                    <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "white" }} />
-                  </div>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1rem", color: "#4a3d33", fontWeight: 300, letterSpacing: "0.02em" }}>
-                    {item}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </FadeIn>
-      </div>
-    </section>
-  );
-};
-
-const CostSection = () => (
-  <section style={{ background: "#3d3530", padding: "100px 0" }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
-        <FadeIn>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-            <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-            Kostnader
-          </p>
-          <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.2rem, 3vw, 3rem)", lineHeight: 1.15, color: "#f0e8dc", fontWeight: 400 }}>
-            Finansiering<br /><em>via kommunen</em>
-          </h2>
-        </FadeIn>
-        <FadeIn delay={0.15}>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#b0a090", marginBottom: "28px", fontWeight: 300 }}>
-            Placering hos Olivia finansieras i de flesta fall via socialtjänstens försorg (SoL).
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {[
-              "Behandlingsprogram ingår i priset",
-              "Mat och drogtestning ingår",
-              "Gymkort och aktiviteter ingår",
-              "Alla placeringar inleds med 14 dagars prövotid",
-            ].map((item, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#a07855", flexShrink: 0 }} />
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.95rem", color: "#c0b0a0", fontWeight: 300 }}>
-                  {item}
-                </span>
-              </div>
+            <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".64rem", letterSpacing: ".1em", textTransform: "uppercase", color: "#a07855", marginBottom: "14px" }}>&nbsp;</p>
+            {[["Teamet","#team"],["Kontakt","#kontakt"]].map(([l,h])=>(
+              <a key={h} href={h} style={{ display: "block", fontFamily: "'DM Sans',sans-serif", fontSize: ".82rem", color: "#6a5a4a", textDecoration: "none", lineHeight: 2.1, fontWeight: 300, transition: "color .3s" }}
+                onMouseEnter={e=>e.target.style.color="#a07855"} onMouseLeave={e=>e.target.style.color="#6a5a4a"}>{l}</a>
             ))}
           </div>
-        </FadeIn>
-      </div>
-    </div>
-  </section>
-);
-
-const TeamSection = () => {
-  const team = [
-    { name: "Annika Allared", title: "Verksamhetschef", bio: "Socionom och missbruksspecialist, certifierad i hästunderstödd terapi och EMDR. Har arbetat med klienter sedan 1996 och varit en del av Olivia sedan 2001.", initials: "AA", color: "#8a7a6a" },
-    { name: "Agneta Semb", title: "Biträdande verksamhetschef", bio: "Socionom och legitimerad psykoterapeut, utbildad i EMDR och affektiv terapi. På Olivia sedan 2004.", initials: "AS", color: "#7a8f8a" },
-    { name: "Marita Jansson", title: "Behandlingssamordnare", bio: "Fritidspedagog, steg-1-terapeut och miljöterapeut, utbildad i akupunktur och exponeringsterapi. På Olivia sedan 2006.", initials: "MJ", color: "#9a8070" },
-    { name: "Malin Kättström", title: "Behandlare", bio: "Legitimerad sjuksköterska, specialistutbildad, steg-1-terapeut och certifierad i HUT. På Olivia sedan 2017.", initials: "MK", color: "#7a9065" },
-    { name: "Sofia Jynnesjö", title: "Behandlare", bio: "Beteendevetare med utbildning i existentiell och kognitiv beteendeterapi. På Olivia sedan 2023.", initials: "SJ", color: "#a07855" },
-  ];
-  return (
-    <section id="team" style={{ background: "#f8f3ec", padding: "130px 0" }}>
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-        <FadeIn>
-          <div style={{ marginBottom: "70px" }}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-              Teamet
-            </p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.4rem, 3.5vw, 3.6rem)", lineHeight: 1.12, color: "#2e2820", fontWeight: 400 }}>
-              Erfarna människor –<br /><em>med hjärtat på rätt ställe</em>
-            </h2>
-          </div>
-        </FadeIn>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "24px" }}>
-          {team.map((member, i) => (
-            <FadeIn key={i} delay={0.08 * i}>
-              <div
-                style={{
-                  background: "white", padding: "40px 32px",
-                  borderRadius: "4px", border: "1px solid rgba(180,155,120,0.15)",
-                  transition: "transform 0.4s ease, box-shadow 0.4s ease",
-                  cursor: "default",
-                }}
-                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 20px 60px rgba(61,53,48,0.08)"; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
-              >
-                <div style={{
-                  width: "60px", height: "60px", borderRadius: "50%",
-                  background: member.color, display: "flex",
-                  alignItems: "center", justifyContent: "center",
-                  marginBottom: "22px",
-                }}>
-                  <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.1rem", color: "rgba(255,255,255,0.9)", fontStyle: "italic" }}>
-                    {member.initials}
-                  </span>
-                </div>
-                <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.2rem", color: "#2e2820", fontWeight: 500, marginBottom: "4px" }}>
-                  {member.name}
-                </h3>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "#a07855", marginBottom: "16px" }}>
-                  {member.title}
-                </p>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.9rem", lineHeight: 1.75, color: "#7a6a5a", fontWeight: 300 }}>
-                  {member.bio}
-                </p>
-              </div>
-            </FadeIn>
-          ))}
-          <FadeIn delay={0.4}>
-            <div style={{
-              background: "linear-gradient(135deg, #e8ddd0, #d4c8b5)",
-              padding: "40px 32px", borderRadius: "4px",
-              display: "flex", flexDirection: "column", justifyContent: "center",
-            }}>
-              <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2.5rem", marginBottom: "16px" }}>🐕</div>
-              <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.2rem", color: "#2e2820", fontWeight: 500, marginBottom: "8px" }}>
-                Ylva & Polly
-              </h3>
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "#a07855", marginBottom: "16px" }}>
-                Terapihundar
-              </p>
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.9rem", lineHeight: 1.75, color: "#5c5048", fontWeight: 300 }}>
-                Terapihundarna Ylva och Polly är också en del av teamet – och bidrar med värme, närvaro och lugn till varje dag.
-              </p>
-            </div>
-          </FadeIn>
         </div>
-        <FadeIn delay={0.2}>
-          <div style={{
-            marginTop: "56px", padding: "36px 44px",
-            background: "rgba(160,120,85,0.07)",
-            borderRadius: "4px", border: "1px solid rgba(160,120,85,0.15)",
-          }}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "#a07855", marginBottom: "12px" }}>
-              Handledning & kompetensutveckling
-            </p>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.95rem", lineHeight: 1.8, color: "#5c5048", margin: 0, fontWeight: 300 }}>
-              Personalen handleds regelbundet av legitimerad psykoterapeut Ann-Sofie Andersson, varannan vecka. För hästunderstödd terapi sker handledning med Christine Wadefjord.
-            </p>
-          </div>
-        </FadeIn>
+        <div style={{ borderTop: "1px solid rgba(255,255,255,.05)", paddingTop: "22px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+          <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".72rem", color: "#3d3028", fontWeight: 300 }}>© 2025 Olivia – Strukturerad Öppenvård för Kvinnor AB</p>
+          <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: ".72rem", color: "#3d3028", fontStyle: "italic" }}>Med omsorg designad för trygghet och värdighet</p>
+        </div>
       </div>
-    </section>
+    </footer>
   );
 };
 
-const ContactSection = () => (
-  <section id="kontakt" style={{ background: "linear-gradient(135deg, #2e2820 0%, #3d3530 60%, #4a403a 100%)", padding: "130px 0" }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "start" }}>
-        <div>
-          <FadeIn>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#a07855", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ display: "inline-block", width: "28px", height: "1px", background: "#a07855" }} />
-              Kontakt
-            </p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(2.4rem, 3.5vw, 3.6rem)", lineHeight: 1.12, color: "#f0e8dc", fontWeight: 400, marginBottom: "28px" }}>
-              Välkommen att<br /><em>höra av dig</em>
-            </h2>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.05rem", lineHeight: 1.85, color: "#b0a090", fontWeight: 300, marginBottom: "48px" }}>
-              Har du frågor om behandlingen eller vill göra en placeringsförfrågan? Kontakta oss gärna – vi svarar på vardagar 8:30–15:00.
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-              {[
-                { label: "Adress", value: "Regattagatan 35, 723 48 Västerås" },
-                { label: "Telefon", value: "021-80 44 36" },
-                { label: "E-post", value: "oliviaab@telia.com" },
-                { label: "Öppettider", value: "Måndag–Fredag, 8:30–15:00" },
-              ].map((item, i) => (
-                <div key={i}>
-                  <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "#a07855", marginBottom: "4px" }}>
-                    {item.label}
-                  </div>
-                  <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1rem", color: "#c8b8a8", fontWeight: 300 }}>
-                    {item.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-        <FadeIn delay={0.15}>
-          <div style={{
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "4px", padding: "52px 44px",
-          }}>
-            <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.6rem", color: "#f0e8dc", fontWeight: 400, marginBottom: "32px" }}>
-              Skicka en förfrågan
-            </h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-              {[
-                { label: "Namn", placeholder: "Ditt namn", type: "text" },
-                { label: "E-post", placeholder: "din@epost.se", type: "email" },
-                { label: "Telefon", placeholder: "070-000 00 00", type: "tel" },
-              ].map((field, i) => (
-                <div key={i}>
-                  <label style={{ display: "block", fontFamily: "'DM Sans', sans-serif", fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "#a07855", marginBottom: "8px" }}>
-                    {field.label}
-                  </label>
-                  <input
-                    type={field.type}
-                    placeholder={field.placeholder}
-                    style={{
-                      width: "100%", padding: "14px 16px",
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      borderRadius: "2px", color: "#d0c0b0",
-                      fontFamily: "'DM Sans', sans-serif", fontSize: "0.95rem",
-                      outline: "none", boxSizing: "border-box",
-                      transition: "border-color 0.3s",
-                    }}
-                    onFocus={e => e.target.style.borderColor = "rgba(160,120,85,0.6)"}
-                    onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.12)"}
-                  />
-                </div>
-              ))}
-              <div>
-                <label style={{ display: "block", fontFamily: "'DM Sans', sans-serif", fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "#a07855", marginBottom: "8px" }}>
-                  Meddelande
-                </label>
-                <textarea
-                  placeholder="Berätta gärna kort om er förfrågan..."
-                  rows={4}
-                  style={{
-                    width: "100%", padding: "14px 16px",
-                    background: "rgba(255,255,255,0.06)",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    borderRadius: "2px", color: "#d0c0b0",
-                    fontFamily: "'DM Sans', sans-serif", fontSize: "0.95rem",
-                    outline: "none", resize: "vertical", boxSizing: "border-box",
-                    transition: "border-color 0.3s",
-                  }}
-                  onFocus={e => e.target.style.borderColor = "rgba(160,120,85,0.6)"}
-                  onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.12)"}
-                />
-              </div>
-              <button style={{
-                background: "#a07855", color: "#f5ede2",
-                fontFamily: "'DM Sans', sans-serif", fontSize: "0.82rem",
-                letterSpacing: "0.1em", textTransform: "uppercase",
-                padding: "16px 34px", border: "none", borderRadius: "2px",
-                cursor: "pointer", transition: "background 0.3s, transform 0.2s",
-                marginTop: "8px",
-              }}
-                onMouseEnter={e => { e.target.style.background = "#8a6845"; e.target.style.transform = "translateY(-1px)"; }}
-                onMouseLeave={e => { e.target.style.background = "#a07855"; e.target.style.transform = "translateY(0)"; }}
-              >
-                Skicka förfrågan
-              </button>
-            </div>
-          </div>
-        </FadeIn>
-      </div>
-    </div>
-  </section>
-);
-
-const Footer = () => (
-  <footer style={{ background: "#211d19", padding: "60px 0 40px" }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 60px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "48px", flexWrap: "wrap", gap: "32px" }}>
-        <div>
-          <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "1.6rem", color: "#f0e8dc", fontStyle: "italic", marginBottom: "12px" }}>
-            Olivia
-          </div>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.85rem", color: "#7a6a5a", lineHeight: 1.7, maxWidth: "280px", fontWeight: 300 }}>
-            Strukturerad Öppenvård för Kvinnor AB<br />
-            Regattagatan 35, 723 48 Västerås
-          </p>
-        </div>
-        <div>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "#a07855", marginBottom: "16px" }}>
-            Kontakt
-          </p>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.88rem", color: "#7a6a5a", lineHeight: 2, fontWeight: 300 }}>
-            021-80 44 36<br />
-            oliviaab@telia.com<br />
-            Mån–Fre 8:30–15:00
-          </p>
-        </div>
-        <div>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.72rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "#a07855", marginBottom: "16px" }}>
-            Kvalitet & tillstånd
-          </p>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.88rem", color: "#7a6a5a", lineHeight: 2, fontWeight: 300 }}>
-            Tillstånd från IVO<br />
-            16 godkända vårdplatser<br />
-            Medlem i Svenska Vård och Företagarförbundet
-          </p>
-        </div>
-      </div>
-      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "28px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
-        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem", color: "#4a3d33", fontWeight: 300 }}>
-          © 2025 Olivia – Strukturerad Öppenvård för Kvinnor AB
-        </p>
-        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem", color: "#4a3d33", fontStyle: "italic" }}>
-          Med omsorg designad för trygghet och värdighet
-        </p>
-      </div>
-    </div>
-  </footer>
-);
-
+/* ══════════════════════════════════════════
+   APP ROOT
+══════════════════════════════════════════ */
 export default function App() {
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#f5ede2" }}>
+    <div>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { background: #f5ede2; }
-        ::placeholder { color: rgba(200,180,160,0.5) !important; }
-        @media (max-width: 768px) {
-          nav { padding: 16px 24px !important; }
-          nav > div:last-child { display: none; }
-        }
+        ${FONTS}
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+        body { background:#f5ede2; overflow-x:hidden; }
+        ::placeholder { color:rgba(200,180,160,.42)!important; }
+        input, textarea, button, select { -webkit-appearance:none; appearance:none; font-family:inherit; }
+        ::-webkit-scrollbar { display:none; }
+        em { font-style:italic; }
+        a { color:inherit; }
       `}</style>
       <Nav />
       <Hero />
-      <AboutSection />
+      <OmSection />
       <MetodSection />
-      <HorseSection />
-      <ScheduleSection />
-      <CostSection />
+      <MalgruppSection />
+      <BehandlingSection />
+      <HutSection />
+      <SchemaSection />
+      <KostnaderSection />
       <TeamSection />
-      <ContactSection />
+      <KontaktSection />
       <Footer />
     </div>
   );
